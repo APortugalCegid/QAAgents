@@ -1,11 +1,11 @@
 ---
 description: Specialized quality analysis (16 agents: functional, business, security, ... testcases) of a single artifact
-argument-hint: [agent[,agent...] | all | ?] [,html]
+argument-hint: [default | all | ? | functional,business,security,wcag,usability,ux,exploratory,performance,load,concurrency,automation,privacy,risk,api,sql,testcases] [,html]
 ---
 
 # QualityCheck — Specialized Testing System
 
-Agents: `functional` · `business` · `security` · `wcag` · `usability` · `exploratory` · `ux` · `performance` · `load` · `concurrency` · `automation` · `privacy` · `risk` · `api` · `sql` · `testcases` — Pass IDs as arguments (empty = `functional`, `business`, `security`). Flags: `,chat` · `,html`
+Agents: `functional` · `business` · `security` · `wcag` · `usability` · `exploratory` · `ux` · `performance` · `load` · `concurrency` · `automation` · `privacy` · `risk` · `api` · `sql` · `testcases` — Pass IDs as arguments (`default` = `functional`, `business`, `security`; no argument = show a menu). Flags: `,chat` · `,html`
 
 ## Received argument
 `$ARGUMENTS`
@@ -17,13 +17,25 @@ Agents: `functional` · `business` · `security` · `wcag` · `usability` · `ex
 Parse `$ARGUMENTS` **before** reading any file:
 
 - **`?`**: print the reference table below and stop — do not proceed further.
-- **Empty**: run these agents — `functional`, `business`, `security`
+- **Empty** (no agent given, only flags or nothing): show the **selection menu** described below, wait for the answer, then continue with the chosen agents
+- **`default`**: run these agents — `functional`, `business`, `security`
 - **Agent ID** (e.g. `security`): run only that agent
 - **Multiple IDs** (e.g. `security,wcag`): run those agents
 - **`all`**: run all 16 agents
 - **Aliases** (kept for compatibility): `gdpr` → `privacy`, `networking` → `performance`. If an alias and its target are both given, run the agent once.
 - **`chat`** or no flag: output in chat (default)
 - **`html`**: write HTML file to `%USERPROFILE%\qa-tools\reports\` (create the folder if missing)
+
+### Selection menu (no agent given)
+
+Do **not** analyse anything yet. Ask the user which agents to run, using the interactive question tool (`AskUserQuestion`) with **one multi-select question** and these four presets (the user may select several; "Other" lets them type agent ids, `all` or `?`):
+
+1. **Default** — `functional`, `business`, `security`
+2. **ERP & business** — `business`, `functional`, `privacy`, `risk`
+3. **UI quality** — `usability`, `ux`, `wcag`, `exploratory`
+4. **Technical** — `performance`, `load`, `concurrency`, `api`, `sql`
+
+If the question tool is unavailable or the user's answer is unclear, print the table below plus the presets as plain text and ask them to run `/qa` again with the ids (e.g. `/qa default` or `/qa wcag,ux`). Combine the chosen presets into one list without duplicates, tell the user which agents will run, and proceed. Flags in `$ARGUMENTS` (`html`, `chat`) still apply.
 
 If `$ARGUMENTS` is exactly `?`, respond with this table and stop:
 
@@ -39,19 +51,19 @@ If `$ARGUMENTS` is exactly `?`, respond with this table and stop:
 | usability     | Usability Expert      | Nielsen heuristics, error recovery, consistency    |
 | exploratory   | Exploratory Tester    | SFDIPOT, edge cases, data, platform, time          |
 | ux            | UX Designer           | Jobs-to-be-Done, onboarding, emotional design      |
-| performance   | Perf & Network Eng.   | Web Vitals, resources, caching, TLS, HTTP/2 (alias: networking) |
+| performance   | Perf & Network Eng.   | Web Vitals, resources, caching, TLS, HTTP/2 |
 | load          | Load Engineer         | Pagination, pooling, rate limiting, timeouts       |
 | concurrency   | Systems Engineer      | Lost updates, double submit, ACID, idempotency     |
 | automation    | SDET                  | Test pyramid, POM, data-testid, CI coverage        |
-| privacy       | Privacy & GDPR        | PII, consent, data rights, cookies (alias: gdpr)   |
+| privacy       | Privacy & GDPR        | PII, consent, data rights, cookies                |
 | risk          | Risk Manager          | FMEA, STRIDE, single points of failure             |
 | api           | API QA Specialist     | OpenAPI, status codes, contracts, idempotency      |
 | sql           | Database Architect    | Query performance, SARGability, deadlocks, integrity |
 | testcases     | TestCase Architect    | Full test suites — default output: chat            |
 
-Default (no args): functional + business + security · chat output
+No args: selection menu · `default` = functional + business + security · chat output
 Flags: ,chat (default) · ,html (write file to %USERPROFILE%\qa-tools\reports\)
-Examples: /qa security,wcag · /qa testcases · /qa all,html · /qa sql
+Examples: /qa · /qa default · /qa security,wcag · /qa testcases · /qa all,html · /qa sql
 ```
 
 ---

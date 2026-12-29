@@ -6,7 +6,7 @@ Plugin do Claude Code com dois agentes de QA:
 
 | Comando | Para quê |
 |---|---|
-| `/qa` | Análise especializada de um artefacto (16 agentes: functional, business, security, wcag, usability, …; por omissão corre functional, business e security). `/qa ?` lista-os. |
+| `/qa` | Análise especializada de um artefacto (16 agentes: functional, business, security, wcag, usability, …; `/qa` sem argumentos mostra um menu; `/qa default` corre functional, business e security). `/qa ?` lista-os. |
 | `/uivalidate` | Executa uma checklist de validação de formulário (fonte ADO, Excel, TXT ou PDF) no browser e gera relatório com evidências. `/uivalidate ?` mostra os parâmetros. |
 
 ## Instalação

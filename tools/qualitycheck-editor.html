@@ -990,9 +990,9 @@ async function saveConfig() {
 
   const enabled = ORDER.filter(id => files[id]?.meta?.enabled !== false);
   const idList = enabled.map(id => '`' + id + '`').join(', ');
-  const newLine = `- **Empty**: run these agents — ${idList}`;
+  const newLine = `- **\`default\`**: run these agents — ${idList}`;
 
-  skill.body = skill.body.replace(/- \*\*Empty\*\*:.*$/m, newLine);
+  skill.body = skill.body.replace(/- \*\*(?:Empty|`default`)\*\*:.*$/m, newLine);
   skill.origContent = buildContent('__skill__');
 
   try {
