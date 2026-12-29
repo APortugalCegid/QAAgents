@@ -29,8 +29,8 @@ argument-hint: plan=<id> [suite=<name>] | fonte=excel|txt|pdf ficheiro=<path> [u
 | pasta     | folder path              | Optional — default: %USERPROFILE%\qa-tools\runs\...      |
 
 Examples:
-  /uivalidate plan=1603424
-  /uivalidate plan=1603424 suite=Sales
+  /uivalidate plan=12345
+  /uivalidate plan=12345 suite=Sales
   /uivalidate fonte=excel ficheiro=my-tcs.xlsx url=http://127.0.0.1:5500
 ```
 

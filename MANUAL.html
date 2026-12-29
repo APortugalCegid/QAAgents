@@ -143,7 +143,17 @@
 
 <section id="instalar">
 <h2><span class="n">2</span>Instalar o plugin</h2>
-<p>Escreve os dois comandos, um de cada vez, <b>no Claude Code ou no terminal</b>:</p>
+<h3>Pela aplicação (recomendado)</h3>
+<div class="steps">
+  <div class="step"><b>1</b>Abre a gestão de plugins da aplicação (ecrã <i>Your plugins</i>)</div>
+  <div class="step"><b>2</b>Abre a gestão de marketplaces e adiciona o novo: <code class="cp">APortugalCegid/QAAgents</code></div>
+  <div class="step"><b>3</b>Adiciona o plugin <i>qa-tools</i> a partir desse marketplace</div>
+  <div class="step"><b>4</b>Confirma que mostra a versão mais recente e abre uma sessão nova</div>
+</div>
+<div class="note">Os nomes exatos dos menus podem variar com a versão da aplicação.</div>
+
+<h3>Alternativa: por comandos</h3>
+<p>Escreve os dois comandos, um de cada vez, no Claude Code ou no terminal:</p>
 <div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Claude Code</div>
 <div class="term"><span class="p">&gt;</span> <span class="c">/plugin marketplace add APortugalCegid/QAAgents</span>
 <span class="g">✓ Marketplace "qa-tools-marketplace" adicionado</span>
@@ -240,8 +250,8 @@ Concluído.</div>
 <p><b>Antes de cada corrida:</b> Chrome QA aberto, sessão no ADO feita e, noutra tab do mesmo Chrome, a aplicação aberta e autenticada.</p>
 <table>
 <tr><th>Origem dos casos de teste</th><th>Comando</th></tr>
-<tr><td>Plano do Azure DevOps</td><td><code class="cp">/uivalidate plan=1603424</code></td></tr>
-<tr><td>Só uma suite</td><td><code class="cp">/uivalidate plan=1603424 suite=Sales</code></td></tr>
+<tr><td>Plano do Azure DevOps</td><td><code class="cp">/uivalidate plan=12345</code></td></tr>
+<tr><td>Só uma suite</td><td><code class="cp">/uivalidate plan=12345 suite=Sales</code></td></tr>
 <tr><td>Excel</td><td><code class="cp">/uivalidate fonte=excel ficheiro=C:\temp\meus-tcs.xlsx</code></td></tr>
 <tr><td>Texto</td><td><code class="cp">/uivalidate fonte=txt ficheiro=C:\temp\checklist.txt</code></td></tr>
 <tr><td>PDF</td><td><code class="cp">/uivalidate fonte=pdf ficheiro=C:\temp\checklist.pdf</code></td></tr>
@@ -268,7 +278,7 @@ Concluído.</div>
 <div>
 <h3>Ecrã durante a corrida (ilustrativo)</h3>
 <div class="term"><span class="d">Pré-requisitos ...</span> <span class="g">OK</span>
-<span class="d">Plano 1603424 · suite Sales · 12 casos</span>
+<span class="d">Plano 12345 · suite Sales · 12 casos</span>
 
 TC-1001 Criar cliente ........... <span class="g">Passed</span>  4.2s
 TC-1002 NIF inválido ............ <span class="g">Passed</span>  3.1s
@@ -465,7 +475,7 @@ TC-003 Gravar sem nome ................... <span class="r">Failed</span>  3.7s
 </ul></div>
 </div>
 <p>Abre o ADO e a aplicação em tabs desse Chrome e indica no pedido que o agente deve usar a extensão:</p>
-<div class="term"><span class="p">&gt;</span> <span class="c">/uivalidate plan=1603424 — usa o Chrome com a extensão Claude</span></div>
+<div class="term"><span class="p">&gt;</span> <span class="c">/uivalidate plan=12345 — usa o Chrome com a extensão Claude</span></div>
 <p>Sem esta indicação, a verificação de pré-requisitos do passo 0 procura o Chrome QA e pára. O agente usa as ferramentas equivalentes da extensão (clicar, preencher, capturas de ecrã, JavaScript na tab do ADO).</p>
 <div class="note warn">O comando está escrito para o Playwright MCP. O uso com a extensão <b>não está formalizado no comando</b>: depende de o agente adaptar os passos. Confirma no fim que as capturas de ecrã ficaram guardadas na pasta da corrida (<code>%USERPROFILE%\qa-tools\runs\...</code>).</div>
 </section>

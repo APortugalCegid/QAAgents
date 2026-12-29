@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QualityCheck — Agent Editor</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #07090f;
+  --surface: #0d1020;
+  --surface2: #131726;
+  --border: #1e2a45;
+  --border2: #263354;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #475569;
+  --accent: #60a5fa;
+  --green: #4ade80;
+  --yellow: #fde047;
+  --red: #f87171;
+  --ai: #a78bfa;
+  --vendor-openai: #4ade80;
+  --vendor-xai: #e879f9;
+  --vendor-meta: #fb923c;
+  --vendor-mistral: #38bdf8;
+  --vendor-deepseek: #f87171;
+  --vendor-microsoft: #60a5fa;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ── Sidebar ─────────────────────────────────────── */
+#sidebar {
+  width: 270px; min-width: 270px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  height: 100vh;
+}
+.sb-header { padding: 18px 16px 14px; border-bottom: 1px solid var(--border); }
+.sb-logo { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.sb-logo-icon { font-size: 18px; }
+.sb-logo h1 { font-size: 14px; font-weight: 800; color: var(--text); }
+.sb-logo span { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.sb-logo-actions { margin-left: auto; }
+.btn-settings {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text3); font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.btn-settings:hover { color: var(--ai); border-color: var(--ai); background: rgba(167,139,250,0.08); }
+.btn-settings.configured { color: var(--ai); border-color: rgba(167,139,250,0.4); }
+
+.btn-open {
+  display: flex; align-items: center; gap: 7px;
+  width: 100%; padding: 9px 12px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 7px; color: var(--accent);
+  font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+}
+.btn-open:hover { background: var(--border2); border-color: var(--accent); }
+.folder-hint { margin-top: 8px; font-size: 11px; color: var(--text3); line-height: 1.5; }
+.folder-hint code { color: #7dd3fc; font-size: 10px; }
+.btn-reconnect { background: none; border: 1px solid var(--border2); color: var(--accent); border-radius: 6px; padding: 5px 10px; font-size: 11px; cursor: pointer; margin-top: 2px; width: 100%; text-align: left; }
+.btn-reconnect:hover { background: var(--surface2); }
+.btn-reconnect strong { color: var(--text); }
+.btn-copy-path { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 11px; padding: 1px 4px; border-radius: 3px; vertical-align: middle; }
+.btn-copy-path:hover { color: var(--accent); background: var(--surface2); }
+.path-copied { color: var(--green) !important; }
+
+.sb-list { flex: 1; overflow-y: auto; padding: 6px 0 20px; }
+.sb-group {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  color: var(--text3); text-transform: uppercase;
+  padding: 12px 16px 5px;
+}
+.sb-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 16px; cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: all 0.12s; position: relative;
+}
+.sb-item:hover { background: var(--surface2); }
+.sb-item.active { background: var(--surface2); border-left-color: var(--accent); }
+.sb-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; flex-shrink: 0;
+}
+.sb-info { flex: 1; min-width: 0; }
+.sb-name { font-size: 12px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-role { font-size: 11px; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-toggle {
+  width: 30px; height: 17px; border-radius: 9px;
+  border: none; cursor: pointer; position: relative; flex-shrink: 0;
+  transition: background 0.2s;
+}
+.sb-toggle::after {
+  content: ''; position: absolute; top: 3px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: white; transition: left 0.2s;
+}
+.sb-toggle.on { background: var(--green); }
+.sb-toggle.on::after { left: 16px; }
+.sb-toggle.off { background: #334155; }
+.sb-toggle.off::after { left: 3px; }
+.dirty-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); flex-shrink: 0; }
+
+/* ── Main ───────────────────────────────────────── */
+#main { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+#empty {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  color: var(--text3); gap: 14px; text-align: center; padding: 40px;
+}
+#empty .big-icon { font-size: 52px; }
+#empty h2 { font-size: 20px; font-weight: 700; color: var(--text2); }
+#empty p { font-size: 14px; line-height: 1.6; max-width: 340px; }
+.empty-steps { margin-top: 8px; text-align: left; }
+.empty-steps li { font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+.empty-steps li span { color: var(--accent); font-weight: 600; }
+
+/* Toolbar */
+#toolbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 20px; border-bottom: 1px solid var(--border);
+  background: var(--surface); min-height: 50px; flex-shrink: 0;
+}
+#tb-name { font-size: 15px; font-weight: 700; color: var(--text); flex: 1; }
+.tb-badge {
+  font-size: 11px; font-weight: 700; padding: 3px 8px;
+  border-radius: 4px; letter-spacing: 0.04em;
+}
+.tb-id { background: var(--surface2); color: var(--text3); border: 1px solid var(--border); font-family: monospace; }
+.tb-on  { background: rgba(74,222,128,0.12); color: var(--green); border: 1px solid rgba(74,222,128,0.25); }
+.tb-off { background: rgba(71,85,105,0.18); color: var(--text3); border: 1px solid var(--border); }
+.btn-save {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 16px; background: var(--accent); color: #07090f;
+  border: none; border-radius: 6px; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.btn-save:hover { filter: brightness(1.1); }
+.btn-save.ok { background: var(--green); }
+
+/* ── AI Strip ────────────────────────────────────── */
+#ai-strip {
+  display: none; align-items: center; gap: 6px;
+  padding: 7px 20px;
+  background: rgba(167,139,250,0.04);
+  border-bottom: 1px solid rgba(167,139,250,0.15);
+  flex-shrink: 0; flex-wrap: wrap;
+}
+.ai-strip-label {
+  font-size: 11px; font-weight: 700; color: var(--ai);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 5px;
+  padding-right: 6px; border-right: 1px solid var(--border);
+  margin-right: 2px;
+}
+.btn-ai {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 5px; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1px solid rgba(167,139,250,0.25);
+  background: rgba(167,139,250,0.08); color: var(--ai);
+  transition: all 0.15s; white-space: nowrap;
+}
+.btn-ai:hover { background: rgba(167,139,250,0.18); border-color: var(--ai); }
+.btn-ai:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-ai.loading { opacity: 0.6; cursor: wait; }
+
+#ai-model-badge {
+  margin-left: auto; font-size: 11px; color: var(--text3);
+  display: flex; align-items: center; gap: 5px;
+}
+#ai-model-badge .dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--ai);
+}
+#ai-nocfg {
+  font-size: 11px; color: #fdba74; margin-left: auto;
+  cursor: pointer; text-decoration: underline dotted;
+}
+
+/* Spinner */
+.spinner {
+  width: 13px; height: 13px; border-radius: 50%;
+  border: 2px solid rgba(167,139,250,0.3);
+  border-top-color: var(--ai);
+  animation: spin 0.7s linear infinite; flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Meta panel */
+#meta-panel {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;
+  flex-shrink: 0;
+}
+.mf { display: flex; flex-direction: column; gap: 4px; }
+.mf label { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+.mf input, .mf textarea {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 13px;
+  padding: 6px 10px; outline: none; font-family: inherit; transition: border 0.15s;
+}
+.mf input:focus, .mf textarea:focus { border-color: var(--accent); }
+.mf-name  { flex: 1; min-width: 140px; }
+.mf-role  { flex: 2; min-width: 220px; }
+.mf-fw    { flex: 2; min-width: 220px; }
+.mf-init  input { width: 56px; text-align: center; font-weight: 700; }
+.color-btn {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid var(--border); cursor: pointer;
+  position: relative; overflow: hidden; flex-shrink: 0;
+}
+.color-btn input[type=color] {
+  position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px);
+  opacity: 0; cursor: pointer; border: none; padding: 0;
+}
+.mf-toggle { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.toggle-btn {
+  width: 42px; height: 23px; border-radius: 12px; border: none;
+  cursor: pointer; position: relative; transition: background 0.2s; flex-shrink: 0;
+}
+.toggle-btn::after {
+  content: ''; position: absolute; top: 4px;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: white; transition: left 0.2s;
+}
+.toggle-btn.on { background: var(--green); }
+.toggle-btn.on::after { left: 23px; }
+.toggle-btn.off { background: #334155; }
+.toggle-btn.off::after { left: 4px; }
+
+/* Body editor */
+#editor-wrap {
+  flex: 1; display: flex; flex-direction: column;
+  padding: 14px 20px 10px; overflow: hidden; gap: 8px;
+}
+.editor-label {
+  font-size: 10px; font-weight: 700; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.editor-label span { font-weight: 400; font-size: 10px; }
+
+#body-ta, #skill-ta {
+  flex: 1; background: #05080f; border: 1px solid var(--border);
+  border-radius: 8px; color: #e2e8f0;
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: 13px; line-height: 1.75; padding: 14px 16px;
+  resize: none; outline: none; tab-size: 2; transition: border 0.15s;
+  min-height: 80px;
+}
+#body-ta:focus, #skill-ta:focus { border-color: var(--accent); }
+
+/* ── AI Panel (inside editor-wrap) ───────────────── */
+#ai-panel {
+  display: none; flex-direction: column;
+  background: var(--surface); border: 1px solid rgba(167,139,250,0.3);
+  border-radius: 8px; overflow: hidden; flex-shrink: 0;
+  max-height: 300px;
+}
+.ai-panel-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 14px; border-bottom: 1px solid rgba(167,139,250,0.2);
+  background: rgba(167,139,250,0.06); flex-shrink: 0;
+}
+.ai-panel-title {
+  font-size: 12px; font-weight: 700; color: var(--ai); flex: 1;
+  display: flex; align-items: center; gap: 7px;
+}
+.ai-model-chip {
+  font-size: 10px; font-weight: 600; color: var(--text3);
+  background: var(--surface2); border: 1px solid var(--border);
+  padding: 2px 7px; border-radius: 4px;
+}
+.ai-panel-body {
+  flex: 1; overflow-y: auto; padding: 12px 14px;
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: 12px; line-height: 1.7; color: #c8d3e8;
+  white-space: pre-wrap; word-break: break-word;
+}
+.ai-panel-body.review-mode {
+  font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.7;
+}
+.ai-panel-footer {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-top: 1px solid rgba(167,139,250,0.15);
+  background: rgba(167,139,250,0.03); flex-shrink: 0;
+}
+.btn-ai-apply {
+  padding: 5px 14px; border-radius: 5px; font-size: 12px; font-weight: 700;
+  cursor: pointer; border: none; background: var(--ai); color: #07090f;
+  transition: all 0.15s;
+}
+.btn-ai-apply:hover { filter: brightness(1.1); }
+.btn-ai-append {
+  padding: 5px 14px; border-radius: 5px; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1px solid rgba(167,139,250,0.3);
+  background: rgba(167,139,250,0.08); color: var(--ai); transition: all 0.15s;
+}
+.btn-ai-append:hover { background: rgba(167,139,250,0.18); }
+.btn-ai-dismiss {
+  padding: 5px 12px; border-radius: 5px; font-size: 12px;
+  cursor: pointer; border: 1px solid var(--border);
+  background: transparent; color: var(--text3); transition: all 0.15s; margin-left: auto;
+}
+.btn-ai-dismiss:hover { color: var(--text); border-color: var(--text3); }
+.btn-apply-review { background: var(--green); color: #07090f; }
+.btn-apply-review:hover { filter: brightness(1.1); }
+
+/* ── AI Input Modal (for Add Section) ───────────── */
+#ai-input-modal, #ai-improve-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); z-index: 200;
+  align-items: center; justify-content: center;
+}
+#ai-input-modal.open, #ai-improve-modal.open { display: flex; }
+.aim-box {
+  background: var(--surface); border: 1px solid rgba(167,139,250,0.3);
+  border-radius: 12px; padding: 24px; width: 480px; max-width: 95vw;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.aim-title { font-size: 15px; font-weight: 700; color: var(--ai); }
+.aim-desc { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.aim-ta {
+  background: #05080f; border: 1px solid var(--border);
+  border-radius: 7px; color: var(--text); font-size: 13px;
+  padding: 10px 12px; outline: none; resize: none; height: 90px;
+  font-family: inherit; transition: border 0.15s; line-height: 1.6;
+}
+.aim-ta:focus { border-color: var(--ai); }
+.aim-footer { display: flex; gap: 8px; justify-content: flex-end; }
+.aim-cancel {
+  padding: 7px 16px; border-radius: 6px; font-size: 13px;
+  cursor: pointer; border: 1px solid var(--border);
+  background: transparent; color: var(--text3);
+}
+.aim-ok {
+  padding: 7px 18px; border-radius: 6px; font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none; background: var(--ai); color: #07090f;
+}
+
+/* Status bar */
+#statusbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 20px; border-top: 1px solid var(--border);
+  background: var(--surface); font-size: 11px; color: var(--text3);
+  flex-shrink: 0;
+}
+.st-dirty { color: var(--yellow); font-weight: 600; }
+.st-saved { color: var(--green); font-weight: 600; }
+
+/* Warn banner */
+#apibanner {
+  display: none; background: rgba(253,186,116,0.08);
+  border-bottom: 1px solid rgba(253,186,116,0.25);
+  color: #fdba74; padding: 8px 20px; font-size: 12px; text-align: center;
+  flex-shrink: 0;
+}
+
+/* ── Settings Modal ─────────────────────────────── */
+#settings-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75); z-index: 100;
+  align-items: center; justify-content: center;
+}
+#settings-modal.open { display: flex; }
+.sm-box {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 14px; width: 500px; max-width: 95vw; max-height: 90vh;
+  overflow-y: auto; display: flex; flex-direction: column;
+}
+.sm-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sm-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.sm-title .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ai); }
+.sm-close {
+  width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+  background: transparent; color: var(--text3); cursor: pointer; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.sm-close:hover { color: var(--text); border-color: var(--text3); }
+.sm-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+
+.sm-field { display: flex; flex-direction: column; gap: 6px; }
+.sm-field label {
+  font-size: 11px; font-weight: 700; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.sm-field input, .sm-field select {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 7px; color: var(--text); font-size: 13px;
+  padding: 9px 12px; outline: none; font-family: inherit; transition: border 0.15s;
+}
+.sm-field input:focus, .sm-field select:focus { border-color: var(--ai); }
+.sm-field select option { background: #1e293b; }
+.sm-hint { font-size: 11px; color: var(--text3); line-height: 1.5; margin-top: 2px; }
+.sm-hint a { color: #7dd3fc; text-decoration: none; }
+.sm-hint a:hover { text-decoration: underline; }
+
+.sm-models-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+}
+.model-card {
+  padding: 9px 12px; border-radius: 7px; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--surface2);
+  transition: all 0.15s; display: flex; flex-direction: column; gap: 3px;
+}
+.model-card:hover { border-color: var(--border2); }
+.model-card.sel { border-color: var(--ai); background: rgba(167,139,250,0.08); }
+.model-card .mc-label { font-size: 12px; font-weight: 700; color: var(--text); }
+.model-card .mc-vendor { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 3px; display: inline-block; margin-top: 1px; }
+.vendor-openai    { background: rgba(74,222,128,0.12);  color: #4ade80; }
+.vendor-xai       { background: rgba(232,121,249,0.12); color: #e879f9; }
+.vendor-meta      { background: rgba(251,146,60,0.15);  color: #fb923c; }
+.vendor-mistral   { background: rgba(56,189,248,0.12);  color: #38bdf8; }
+.vendor-deepseek  { background: rgba(248,113,113,0.12); color: #f87171; }
+.vendor-microsoft { background: rgba(96,165,250,0.12);  color: #60a5fa; }
+
+.custom-model-row {
+  display: flex; gap: 8px; align-items: center;
+}
+.custom-model-row input { flex: 1; }
+.custom-model-row .mc-vendor-sel { font-size: 11px; color: var(--text3); }
+
+.sm-test-row { display: flex; gap: 8px; align-items: center; }
+.btn-test {
+  padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  cursor: pointer; border: 1px solid rgba(167,139,250,0.3);
+  background: rgba(167,139,250,0.08); color: var(--ai); transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn-test:hover { background: rgba(167,139,250,0.18); }
+.btn-test:disabled { opacity: 0.5; cursor: not-allowed; }
+#test-result { font-size: 12px; flex: 1; }
+.test-ok  { color: var(--green); }
+.test-err { color: var(--red); }
+.test-loading { color: var(--text3); }
+
+.sm-footer {
+  padding: 16px 24px; border-top: 1px solid var(--border);
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+.btn-sm-cancel {
+  padding: 8px 18px; border-radius: 7px; font-size: 13px;
+  cursor: pointer; border: 1px solid var(--border);
+  background: transparent; color: var(--text3);
+}
+.btn-sm-save {
+  padding: 8px 22px; border-radius: 7px; font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none; background: var(--ai); color: #07090f;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #334155; }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ─────────────────────────────────────── -->
+<aside id="sidebar">
+  <div class="sb-header">
+    <div class="sb-logo">
+      <span class="sb-logo-icon">⚙</span>
+      <div>
+        <h1>Agent Editor</h1>
+        <span>QualityCheck</span>
+      </div>
+      <div class="sb-logo-actions">
+        <button class="btn-settings" id="btn-settings" onclick="openSettings()" title="Configure AI (OpenAI)">✦</button>
+      </div>
+    </div>
+    <button class="btn-open" onclick="openFolder()">📂 Open plugin folder</button>
+    <div class="folder-hint" id="folder-hint">
+      Open: <code>plugins\qa-tools</code> <small>(or .claude\commands)</small>
+      <button class="btn-copy-path" onclick="copyCommandsPath()" title="Copy full path to clipboard">📋</button>
+    </div>
+  </div>
+  <div class="sb-list" id="sb-list"></div>
+</aside>
+
+<!-- ── SETTINGS MODAL ──────────────────────────────── -->
+<div id="settings-modal">
+  <div class="sm-box">
+    <div class="sm-header">
+      <div class="sm-title">
+        <div class="ai-dot"></div>
+        AI Configuration — OpenAI
+      </div>
+      <button class="sm-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="sm-body">
+
+      <div class="sm-field">
+        <label>OpenAI API Key</label>
+        <input type="password" id="sm-pat" placeholder="sk-..." autocomplete="off">
+        <div class="sm-hint">
+          Create a key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com/api-keys</a>.<br>
+          Stored only in this browser's local storage — sent directly to <code style="color:#7dd3fc">api.openai.com</code>, nowhere else.
+        </div>
+      </div>
+
+      <div class="sm-field">
+        <label>Model
+          <button onclick="refreshCatalog()" id="btn-refresh-catalog" style="margin-left:8px;font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);color:var(--text3);cursor:pointer" title="Fetch live model list from OpenAI">↺ Refresh catalog</button>
+          <span id="catalog-status" style="font-size:10px;color:var(--text3);margin-left:6px"></span>
+        </label>
+        <div class="sm-hint" style="margin-bottom:8px">Calls the OpenAI Chat Completions API directly with your key above.</div>
+        <div class="sm-models-grid" id="models-grid"></div>
+        <div style="margin-top:8px">
+          <div class="sm-field">
+            <label style="font-size:10px;margin-bottom:4px">Custom model ID</label>
+            <input type="text" id="sm-custom-model" placeholder="e.g. gpt-4.1" style="font-family:monospace">
+            <div class="sm-hint">Overrides the selection above. Leave empty to use the selected model.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sm-field">
+        <label>Connection Test</label>
+        <div class="sm-test-row">
+          <button class="btn-test" id="btn-test" onclick="testConnection()">Test Connection</button>
+          <span id="test-result"></span>
+        </div>
+      </div>
+
+    </div>
+    <div class="sm-footer">
+      <button class="btn-sm-cancel" onclick="closeSettings()">Cancel</button>
+      <button class="btn-sm-save" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── AI INPUT MODAL ─────────────────────────────── -->
+<div id="ai-input-modal">
+  <div class="aim-box">
+    <div class="aim-title">✦ Add Section</div>
+    <div class="aim-desc">Describe what section you want to add to this agent. Be specific about the topic, examples, or coverage area you want.</div>
+    <textarea class="aim-ta" id="aim-ta" placeholder="e.g. Add a section on testing GraphQL subscriptions and real-time data consistency" onkeydown="aimKeydown(event)"></textarea>
+    <div class="aim-footer">
+      <button class="aim-cancel" onclick="closeAimModal()">Cancel</button>
+      <button class="aim-ok" onclick="submitAimModal()">Generate</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── AI IMPROVE MODAL ───────────────────────────── -->
+<div id="ai-improve-modal">
+  <div class="aim-box">
+    <div class="aim-title">✨ Improve Prompt</div>
+    <div class="aim-desc">Optionally provide specific instructions for the improvement. Leave blank to apply the default enhancement (more specific examples, expanded coverage, structured output).</div>
+    <textarea class="aim-ta" id="aim-improve-ta" placeholder="e.g. Focus on edge cases for async code, add more examples for race conditions, make the output template more concise" onkeydown="aimImproveKeydown(event)"></textarea>
+    <div class="aim-footer">
+      <button class="aim-cancel" onclick="closeImproveModal()">Cancel</button>
+      <button class="aim-ok" onclick="submitImproveModal()">Improve</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN ───────────────────────────────────────── -->
+<div id="main">
+  <div id="apibanner">
+    ⚠ File System Access API requires Chrome 86+ or Edge 86+. Other browsers cannot read/write local files.
+  </div>
+
+  <!-- Empty state -->
+  <div id="empty">
+    <div class="big-icon">🤖</div>
+    <h2>QualityCheck Agent Editor <small>· qa-tools plugin</small></h2>
+    <p>Open the plugin folder to inspect and refine each agent's competencies.</p>
+    <ol class="empty-steps">
+      <li>Click <span>Open plugin folder</span></li>
+      <li>Choose <span>plugins/qa-tools</span> (or the repo root; <span>~/.claude/commands</span> also works)</li>
+      <li>Select the folder and grant access</li>
+      <li>Edit any agent and press <span>Ctrl+S</span> to save</li>
+      <li>Click <span>✦</span> to configure AI assistance</li>
+    </ol>
+  </div>
+
+  <!-- Toolbar -->
+  <div id="toolbar" style="display:none">
+    <span id="tb-name">—</span>
+    <span id="tb-id" class="tb-badge tb-id"></span>
+    <span id="tb-status" class="tb-badge tb-off">Inactive</span>
+    <button class="btn-save" id="btn-save" onclick="save()">💾 Save</button>
+  </div>
+
+  <!-- AI Strip -->
+  <div id="ai-strip">
+    <div class="ai-strip-label">✦ AI</div>
+    <button class="btn-ai" id="ai-btn-improve" onclick="openImproveModal()">✨ Improve Prompt</button>
+    <button class="btn-ai" id="ai-btn-review"  onclick="aiReview()">🔍 Review Quality</button>
+    <button class="btn-ai" id="ai-btn-section" onclick="openAimModal()">＋ Add Section</button>
+    <span id="ai-model-badge" style="display:none">
+      <div class="dot"></div>
+      <span id="ai-model-label"></span>
+    </span>
+    <span id="ai-nocfg" onclick="openSettings()">Configure AI →</span>
+  </div>
+
+  <!-- Meta panel -->
+  <div id="meta-panel" style="display:none">
+    <div class="mf mf-name">
+      <label>Name</label>
+      <input id="f-name" type="text" placeholder="e.g. QA Engineer" oninput="dirty()">
+    </div>
+    <div class="mf mf-init">
+      <label>Initials</label>
+      <input id="f-init" type="text" maxlength="3" placeholder="QA" oninput="dirty()">
+    </div>
+    <div class="mf" style="align-items:center;gap:6px">
+      <label>Color</label>
+      <div class="color-btn" id="color-btn">
+        <input type="color" id="f-color" oninput="colorChange()">
+      </div>
+    </div>
+    <div class="mf mf-role">
+      <label>Role</label>
+      <input id="f-role" type="text" placeholder="e.g. Senior QA Engineer · Functional Testing" oninput="dirty()">
+    </div>
+    <div class="mf mf-fw">
+      <label>Frameworks</label>
+      <input id="f-fw" type="text" placeholder="e.g. ISTQB, BVA, State-Transition" oninput="dirty()">
+    </div>
+    <div class="mf-toggle">
+      <label>Active</label>
+      <button class="toggle-btn off" id="meta-toggle" onclick="toggleFromMeta()"></button>
+    </div>
+  </div>
+
+  <!-- Body editor -->
+  <div id="editor-wrap" style="display:none">
+    <div class="editor-label">
+      <span id="editor-label-text">Agent Instructions — Markdown</span>
+      <span id="stats">—</span>
+    </div>
+    <textarea id="body-ta" spellcheck="false" oninput="dirty()"
+      placeholder="# Specialization: ...&#10;&#10;You are a...&#10;&#10;## What to look for&#10;&#10;- item 1&#10;- item 2"></textarea>
+    <textarea id="skill-ta" spellcheck="false" oninput="dirty()" style="display:none"></textarea>
+
+    <!-- AI Panel -->
+    <div id="ai-panel">
+      <div class="ai-panel-header">
+        <div class="ai-panel-title">
+          <span id="ai-panel-icon">✨</span>
+          <span id="ai-panel-title-text">AI Suggestion</span>
+          <span class="ai-model-chip" id="ai-panel-model"></span>
+        </div>
+        <button class="btn-ai-dismiss" onclick="dismissAiPanel()">✕ Close</button>
+      </div>
+      <div class="ai-panel-body" id="ai-panel-body"></div>
+      <div class="ai-panel-footer" id="ai-panel-footer">
+        <button class="btn-ai-apply"  onclick="applyAiSuggestion()">↩ Replace</button>
+        <button class="btn-ai-append" onclick="appendAiSuggestion()">＋ Append</button>
+        <button class="btn-ai-dismiss" onclick="dismissAiPanel()">Discard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status bar -->
+  <div id="statusbar" style="display:none">
+    <span id="st-left">—</span>
+    <span id="st-right" class="st-saved">✓ Saved</span>
+  </div>
+</div>
+
+<script>
+// ── Constants ──────────────────────────────────────────
+const ORDER = ['functional','security','wcag','usability','exploratory','ux','performance','load','concurrency','automation','networking','privacy','risk','gdpr','api','sql','testcases'];
+
+const AI_ENDPOINT  = 'https://api.openai.com/v1/chat/completions';
+const AI_CATALOG   = 'https://api.openai.com/v1/models';
+
+// Default static list — updated from live catalog on "Refresh catalog"
+let AI_MODELS = [
+  { id: 'gpt-5',        label: 'GPT-5',        vendor: 'openai' },
+  { id: 'gpt-5-mini',   label: 'GPT-5 Mini',   vendor: 'openai' },
+  { id: 'gpt-4.1',      label: 'GPT-4.1',      vendor: 'openai' },
+  { id: 'gpt-4o',       label: 'GPT-4o',       vendor: 'openai' },
+  { id: 'gpt-4o-mini',  label: 'GPT-4o Mini',  vendor: 'openai' },
+  { id: 'o3-mini',      label: 'o3-mini',      vendor: 'openai' },
+];
+
+// ── State ──────────────────────────────────────────────
+let dir = null;
+let agentsDir = null;
+let files = {};
+let sel = null;
+let saveTimer = null;
+let aiCfg = { pat: '', model: 'gpt-5-mini' };
+let lastAiContent = '';
+let lastReviewContent = '';
+let aiPanelMode = 'suggestion'; // 'suggestion' | 'review'
+
+// ── Init ───────────────────────────────────────────────
+loadAiSettings();
+renderModelGrid();
+updateAiStripState();
+// Show reopen button immediately (sync) — no async dependency
+(function () {
+  const stored = localStorage.getItem('qc_plugin_dir_name');
+  if (stored) {
+    document.getElementById('folder-hint').innerHTML =
+      '<button class="btn-reconnect" onclick="reopenFolder()">🔄 Reopen <strong>' + esc(stored) + '</strong></button>';
+  }
+})();
+initDirHandle(); // async: tries to auto-load without picker if permission still granted
+
+// ── IndexedDB — persist directory handle ────────────────
+const DB_NAME = 'qc-editor', DB_STORE = 'handles', DB_KEY = 'qa-tools-plugin-dir';
+function dbOpen() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => e.target.result.createObjectStore(DB_STORE);
+    req.onsuccess = e => res(e.target.result);
+    req.onerror = e => rej(e.target.error);
+  });
+}
+async function dbGet(key) {
+  const db = await dbOpen();
+  return new Promise((res, rej) => {
+    const req = db.transaction(DB_STORE).objectStore(DB_STORE).get(key);
+    req.onsuccess = e => res(e.target.result);
+    req.onerror = e => rej(e.target.error);
+  });
+}
+async function dbSet(key, value) {
+  const db = await dbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).put(value, key);
+    tx.oncomplete = res;
+    tx.onerror = e => rej(e.target.error);
+  });
+}
+
+function getCommandsPath() {
+  if (!(navigator.platform || '').startsWith('Win')) return '~/.claude/commands';
+  // Try to detect from file URL if editor is under C:\Users\username\...
+  const m = window.location.pathname.match(/^\/([A-Za-z]):\/[Uu]sers\/([^/]+)\//);
+  if (m) return m[1] + ':\\Users\\' + m[2] + '\\.claude\\commands';
+  // Fallback: %USERPROFILE% works in the Windows file picker address bar
+  return '%USERPROFILE%\\.claude\\commands';
+}
+
+function copyCommandsPath() {
+  const path = getCommandsPath();
+  navigator.clipboard.writeText(path).then(() => {
+    const btn = document.querySelector('.btn-copy-path');
+    if (btn) { btn.textContent = '✓'; btn.classList.add('path-copied'); setTimeout(() => { btn.textContent = '📋'; btn.classList.remove('path-copied'); }, 2000); }
+  }).catch(() => {
+    prompt('Copy this path and paste it in the folder picker address bar:', path);
+  });
+}
+
+// ── Auto-reconnect (async, best-effort) ──────────────────
+async function initDirHandle() {
+  try {
+    const stored = await dbGet(DB_KEY);
+    if (!stored) return;
+    const perm = await stored.queryPermission({ mode: 'readwrite' });
+    if (perm === 'granted') {
+      dir = stored;
+      document.getElementById('folder-hint').innerHTML = '📁 ' + esc(dir.name);
+      await loadAll();
+    } else {
+      window._storedDirHandle = stored; // use as startIn when user clicks reopen
+    }
+  } catch (_) {}
+}
+
+async function reopenFolder() {
+  try {
+    // Step 1: try requestPermission on stored handle — shows browser banner, no picker
+    const stored = await dbGet(DB_KEY).catch(() => null);
+    if (stored) {
+      try {
+        const perm = await stored.requestPermission({ mode: 'readwrite' });
+        if (perm === 'granted') {
+          dir = stored;
+          document.getElementById('folder-hint').innerHTML = '📁 ' + esc(dir.name);
+          await loadAll();
+          return;
+        }
+      } catch (_) {}
+    }
+    // Step 2: fall back to picker, with best available startIn
+    const opts = { mode: 'readwrite', id: 'qa-tools-plugin' };
+    if (stored) opts.startIn = stored;
+    else if (window._storedDirHandle) opts.startIn = window._storedDirHandle;
+    else opts.startIn = 'documents';
+    dir = await window.showDirectoryPicker(opts);
+    document.getElementById('folder-hint').innerHTML = '📁 ' + esc(dir.name);
+    localStorage.setItem('qc_plugin_dir_name', dir.name);
+    await dbSet(DB_KEY, dir).catch(() => {});
+    await loadAll();
+  } catch (e) {
+    if (e.name !== 'AbortError') alert('Error: ' + e.message);
+  }
+}
+
+// ── Open Folder ─────────────────────────────────────────
+async function openFolder() {
+  if (!window.showDirectoryPicker) {
+    document.getElementById('apibanner').style.display = 'block';
+    return;
+  }
+  // Auto-copy the target path so user can paste it in the picker address bar
+  const path = getCommandsPath();
+  try {
+    await navigator.clipboard.writeText(path);
+    document.getElementById('folder-hint').innerHTML =
+      '📋 Path copied! Paste in the picker address bar (Ctrl+L or the address field):<br><code>' + esc(path) + '</code>';
+  } catch (_) {
+    document.getElementById('folder-hint').innerHTML =
+      'Navigate to: <code>' + esc(path) + '</code> &nbsp;<button class="btn-copy-path" onclick="copyCommandsPath()" title="Copy path">📋</button>';
+  }
+  try {
+    const opts = { mode: 'readwrite', id: 'qa-tools-plugin' };
+    if (window._storedDirHandle) opts.startIn = window._storedDirHandle;
+    else opts.startIn = 'documents';
+    dir = await window.showDirectoryPicker(opts);
+    document.getElementById('folder-hint').innerHTML = '📁 ' + esc(dir.name);
+    localStorage.setItem('qc_plugin_dir_name', dir.name);
+    await dbSet(DB_KEY, dir).catch(() => {});
+    await loadAll();
+  } catch (e) {
+    if (e.name !== 'AbortError') alert('Error: ' + e.message);
+    else {
+      // Restore hint on cancel
+      document.getElementById('folder-hint').innerHTML =
+        'Navigate to: <code>' + esc(path) + '</code> &nbsp;<button class="btn-copy-path" onclick="copyCommandsPath()" title="Copy path">📋</button>';
+    }
+  }
+}
+
+// ── Layout detection ────────────────────────────────────
+// Supported layouts (the folder you open can be any of them):
+//  1. Plugin root  <root>/commands/qa.md  + <root>/agent-definitions/*.md   (qa-tools plugin)
+//  2. Repo root    <repo>/plugins/qa-tools/...  (same as 1, one level deeper)
+//  3. Classic      <root>/qa.md           + <root>/agents/*.md              (~/.claude/commands)
+async function tryDir(parent, name) {
+  try { return await parent.getDirectoryHandle(name); } catch (_) { return null; }
+}
+async function tryFile(parent, names) {
+  for (const n of names) {
+    try { return await parent.getFileHandle(n); } catch (_) {}
+  }
+  return null;
+}
+
+async function resolveLayout() {
+  const roots = [{ h: dir, label: dir.name }];
+  const plugins = await tryDir(dir, 'plugins');
+  const pluginRoot = plugins ? await tryDir(plugins, 'qa-tools') : null;
+  if (pluginRoot) roots.push({ h: pluginRoot, label: dir.name + '/plugins/qa-tools' });
+
+  for (const root of roots) {
+    const commands = await tryDir(root.h, 'commands');
+    let skillHandle = null, skillFolder = null;
+    for (const cand of [root.h, commands]) {
+      if (!cand) continue;
+      const fh = await tryFile(cand, ['qa.md', 'qualitycheck.md']);
+      if (fh) { skillHandle = fh; skillFolder = cand; break; }
+    }
+    let agents = null;
+    const agentCandidates = [
+      [root.h, 'agent-definitions'], [root.h, 'agents'],
+      [skillFolder, 'agents'], [skillFolder, 'agent-definitions']
+    ];
+    for (const [parent, name] of agentCandidates) {
+      if (!parent) continue;
+      agents = await tryDir(parent, name);
+      if (agents) break;
+    }
+    if (skillHandle || agents) return { skillHandle, agentsDir: agents, label: root.label };
+  }
+  return null;
+}
+
+async function loadAll() {
+  files = {};
+  agentsDir = null;
+
+  const layout = await resolveLayout();
+  if (!layout) {
+    alert('Folder not recognised.\n\nOpen one of:\n• the plugin folder (plugins/qa-tools) or the repo root\n• ~/.claude/commands (qa.md + agents/)');
+    return;
+  }
+
+  if (layout.skillHandle) {
+    const txt = await (await layout.skillHandle.getFile()).text();
+    files['__skill__'] = { handle: layout.skillHandle, meta: null, body: txt, origContent: txt, dirty: false, type: 'skill' };
+  }
+
+  agentsDir = layout.agentsDir;
+  if (agentsDir) {
+    const entries = [];
+    for await (const [name, h] of agentsDir.entries()) {
+      if (h.kind === 'file' && name.endsWith('.md')) entries.push([name, h]);
+    }
+    entries.sort((a, b) => a[0].localeCompare(b[0]));
+    for (const [, h] of entries) {
+      const txt = await (await h.getFile()).text();
+      const { meta, body } = parseFM(txt);
+      const id = meta?.id || h.name.replace('.md', '');
+      files[id] = { handle: h, meta, body, origContent: txt, dirty: false, type: 'agent' };
+    }
+  }
+
+  const note = (layout.skillHandle ? '' : ' <small>(no qa.md found)</small>') +
+               (agentsDir ? ' <small>· agents: ' + esc(agentsDir.name) + '/</small>' : ' <small>(no agents folder)</small>');
+  document.getElementById('folder-hint').innerHTML = '📁 ' + esc(layout.label) + note;
+
+  renderSidebar();
+  const first = sortedAgentIds().find(id => files[id].meta?.enabled) || sortedAgentIds()[0] || '__skill__';
+  if (first) selectFile(first);
+}
+
+// ── Save ────────────────────────────────────────────────
+async function save() {
+  if (!sel) return;
+  syncFormToState();
+  const content = buildContent(sel);
+  try {
+    const w = await files[sel].handle.createWritable();
+    await w.write(content);
+    await w.close();
+    files[sel].dirty = false;
+    files[sel].origContent = content;
+    flashSaved();
+    updateSidebarItem(sel);
+    if (files[sel].type === 'agent') await saveConfig();
+  } catch (e) {
+    alert('Save failed: ' + e.message);
+  }
+}
+
+async function toggleAgent(id, e) {
+  if (e) e.stopPropagation();
+  const f = files[id];
+  if (!f || f.type !== 'agent') return;
+
+  f.meta.enabled = !f.meta.enabled;
+  const content = buildContent(id);
+  try {
+    const w = await f.handle.createWritable();
+    await w.write(content);
+    await w.close();
+    f.origContent = content;
+    f.dirty = false;
+  } catch (_) {}
+
+  await saveConfig();
+
+  if (id === sel) {
+    updateToolbarStatus(f.meta.enabled);
+    document.getElementById('meta-toggle').className = 'toggle-btn ' + (f.meta.enabled ? 'on' : 'off');
+  }
+
+  renderSidebar();
+  if (sel) document.getElementById('sb-' + sel)?.classList.add('active');
+}
+
+async function saveConfig() {
+  const skill = files['__skill__'];
+  if (!skill) return;
+
+  const enabled = ORDER.filter(id => files[id]?.meta?.enabled !== false);
+  const idList = enabled.map(id => '`' + id + '`').join(', ');
+  const newLine = `- **Empty**: run these agents — ${idList}`;
+
+  skill.body = skill.body.replace(/- \*\*Empty\*\*:.*$/m, newLine);
+  skill.origContent = buildContent('__skill__');
+
+  try {
+    const w = await skill.handle.createWritable();
+    await w.write(skill.origContent);
+    await w.close();
+  } catch (_) {}
+}
+
+function toggleFromMeta() {
+  if (!sel || files[sel]?.type !== 'agent') return;
+  toggleAgent(sel);
+}
+
+// ── Select File ─────────────────────────────────────────
+function selectFile(id) {
+  sel = id;
+  const f = files[id];
+  if (!f) return;
+
+  dismissAiPanel();
+
+  document.getElementById('empty').style.display = 'none';
+  document.getElementById('toolbar').style.display = 'flex';
+  document.getElementById('editor-wrap').style.display = 'flex';
+  document.getElementById('statusbar').style.display = 'flex';
+
+  document.querySelectorAll('.sb-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('sb-' + id)?.classList.add('active');
+
+  const isAgent = f.type === 'agent';
+  document.getElementById('ai-strip').style.display = isAgent ? 'flex' : 'none';
+
+  if (f.type === 'skill') {
+    document.getElementById('meta-panel').style.display = 'none';
+    document.getElementById('body-ta').style.display = 'none';
+    document.getElementById('skill-ta').style.display = 'flex';
+    document.getElementById('editor-label-text').textContent = 'Skill Instructions — Markdown';
+    document.getElementById('tb-name').textContent = f.handle.name;
+    document.getElementById('tb-id').textContent = 'skill';
+    document.getElementById('tb-status').style.display = 'none';
+    document.getElementById('skill-ta').value = f.body;
+  } else {
+    document.getElementById('meta-panel').style.display = 'flex';
+    document.getElementById('skill-ta').style.display = 'none';
+    document.getElementById('body-ta').style.display = 'flex';
+    document.getElementById('editor-label-text').textContent = 'Agent Instructions — Markdown';
+    document.getElementById('tb-status').style.display = '';
+
+    const m = f.meta || {};
+    document.getElementById('tb-name').textContent = m.persona_name || m.name || id;
+    document.getElementById('tb-id').textContent = id;
+    updateToolbarStatus(m.enabled);
+
+    document.getElementById('f-name').value  = m.persona_name || '';
+    document.getElementById('f-init').value  = m.persona_initials || '';
+    document.getElementById('f-role').value  = m.persona_role || '';
+    document.getElementById('f-fw').value    = m.frameworks || '';
+
+    const col = m.persona_color || '#60a5fa';
+    document.getElementById('f-color').value = col;
+    document.getElementById('color-btn').style.background = col;
+
+    document.getElementById('meta-toggle').className = 'toggle-btn ' + (m.enabled ? 'on' : 'off');
+    document.getElementById('body-ta').value = f.body;
+  }
+
+  updateStats();
+  setStatus(f.dirty ? 'dirty' : 'saved');
+}
+
+function syncFormToState() {
+  const f = files[sel];
+  if (!f) return;
+  if (f.type === 'skill') {
+    f.body = document.getElementById('skill-ta').value;
+  } else {
+    f.meta.persona_name     = document.getElementById('f-name').value;
+    f.meta.persona_initials = document.getElementById('f-init').value;
+    f.meta.persona_role     = document.getElementById('f-role').value;
+    f.meta.frameworks       = document.getElementById('f-fw').value;
+    const col = document.getElementById('f-color').value;
+    f.meta.persona_color    = col;
+    f.meta.accent_color     = col;
+    f.meta.enabled          = document.getElementById('meta-toggle').classList.contains('on');
+    f.body                  = document.getElementById('body-ta').value;
+  }
+}
+
+function buildContent(id) {
+  const f = files[id];
+  if (!f) return '';
+  if (f.type === 'skill') return f.body;
+  return serializeFM(f.meta, f.body);
+}
+
+// ── Frontmatter ─────────────────────────────────────────
+function parseFM(text) {
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!m) return { meta: {}, body: text };
+  const meta = {};
+  for (const line of m[1].split('\n')) {
+    const c = line.indexOf(':');
+    if (c < 0) continue;
+    const key = line.slice(0, c).trim();
+    let val = line.slice(c + 1).trim();
+    if (/^["'].*["']$/.test(val)) val = val.slice(1, -1);
+    if (val === 'true') val = true;
+    else if (val === 'false') val = false;
+    meta[key] = val;
+  }
+  return { meta, body: m[2] };
+}
+
+function serializeFM(meta, body) {
+  let out = '---\n';
+  for (const [k, v] of Object.entries(meta)) {
+    if (typeof v === 'boolean') out += `${k}: ${v}\n`;
+    else if (typeof v === 'string' && v.startsWith('#')) out += `${k}: "${v}"\n`;
+    else out += `${k}: ${v}\n`;
+  }
+  out += '---\n';
+  if (body && !body.startsWith('\n')) out += '\n';
+  return out + body;
+}
+
+// ── Sidebar ─────────────────────────────────────────────
+function sortedAgentIds() {
+  return Object.keys(files)
+    .filter(k => files[k].type === 'agent')
+    .sort((a, b) => {
+      const ia = ORDER.indexOf(a), ib = ORDER.indexOf(b);
+      if (ia >= 0 && ib >= 0) return ia - ib;
+      if (ia >= 0) return -1; if (ib >= 0) return 1;
+      return a.localeCompare(b);
+    });
+}
+
+function renderSidebar() {
+  const list = document.getElementById('sb-list');
+  list.innerHTML = '';
+
+  if (files['__skill__']) {
+    addLabel(list, 'Skill File');
+    addItem(list, '__skill__', files['__skill__'].handle.name, 'Main skill — 17 agents', '#60a5fa', 'SK', null);
+  }
+
+  const agents = sortedAgentIds();
+  const active   = agents.filter(id => files[id].meta?.enabled);
+  const inactive = agents.filter(id => !files[id].meta?.enabled);
+
+  if (active.length) {
+    addLabel(list, `Active — ${active.length}`);
+    active.forEach(id => addAgentItem(list, id));
+  }
+  if (inactive.length) {
+    addLabel(list, `Inactive — ${inactive.length}`);
+    inactive.forEach(id => addAgentItem(list, id));
+  }
+}
+
+function addLabel(container, text) {
+  const el = document.createElement('div');
+  el.className = 'sb-group';
+  el.textContent = text;
+  container.appendChild(el);
+}
+
+function addAgentItem(container, id) {
+  const m = files[id].meta || {};
+  addItem(container, id, m.persona_name || m.name || id, m.persona_role || '',
+    m.persona_color || '#60a5fa', m.persona_initials || id.slice(0,2).toUpperCase(),
+    m.enabled, files[id].dirty);
+}
+
+function addItem(container, id, name, role, color, initials, enabled, isDirty) {
+  const item = document.createElement('div');
+  item.className = 'sb-item' + (id === sel ? ' active' : '');
+  item.id = 'sb-' + id;
+  item.onclick = () => selectFile(id);
+
+  const av = document.createElement('div');
+  av.className = 'sb-avatar';
+  av.style.cssText = `background:${hex2rgba(color, 0.15)};color:${color}`;
+  av.textContent = initials;
+
+  const info = document.createElement('div');
+  info.className = 'sb-info';
+  info.innerHTML = `<div class="sb-name">${esc(name)}</div><div class="sb-role">${esc(role)}</div>`;
+
+  item.append(av, info);
+
+  if (enabled !== null) {
+    const tog = document.createElement('button');
+    tog.className = 'sb-toggle ' + (enabled ? 'on' : 'off');
+    tog.title = enabled ? 'Click to deactivate' : 'Click to activate';
+    tog.onclick = (e) => toggleAgent(id, e);
+    item.appendChild(tog);
+  }
+
+  if (isDirty) {
+    const dot = document.createElement('div');
+    dot.className = 'dirty-dot';
+    item.appendChild(dot);
+  }
+
+  container.appendChild(item);
+}
+
+function updateSidebarItem(id) {
+  renderSidebar();
+  if (sel) document.getElementById('sb-' + sel)?.classList.add('active');
+}
+
+// ── UI Helpers ───────────────────────────────────────────
+function dirty() {
+  if (!sel || !files[sel]) return;
+  files[sel].dirty = true;
+  setStatus('dirty');
+  updateStats();
+}
+
+function setStatus(state) {
+  const el = document.getElementById('st-right');
+  if (state === 'dirty') { el.className = 'st-dirty'; el.textContent = '● Unsaved changes'; }
+  else                   { el.className = 'st-saved'; el.textContent = '✓ Saved'; }
+}
+
+function flashSaved() {
+  setStatus('saved');
+  const btn = document.getElementById('btn-save');
+  btn.textContent = '✓ Saved'; btn.className = 'btn-save ok';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { btn.textContent = '💾 Save'; btn.className = 'btn-save'; }, 2000);
+}
+
+function updateStats() {
+  const f = files[sel];
+  if (!f) return;
+  const ta = f.type === 'skill' ? document.getElementById('skill-ta') : document.getElementById('body-ta');
+  const text = ta?.value || '';
+  const lines = text.split('\n').length;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  document.getElementById('stats').textContent = `Lines: ${lines} · Words: ${words}`;
+  document.getElementById('st-left').textContent = (f.type === 'agent' ? (f.meta?.name || sel) : f.handle.name);
+}
+
+function updateToolbarStatus(enabled) {
+  const el = document.getElementById('tb-status');
+  el.textContent = enabled ? 'Active' : 'Inactive';
+  el.className = 'tb-badge ' + (enabled ? 'tb-on' : 'tb-off');
+}
+
+function colorChange() {
+  const col = document.getElementById('f-color').value;
+  document.getElementById('color-btn').style.background = col;
+  dirty();
+}
+
+function hex2rgba(hex, a) {
+  if (!hex || hex.length < 7) return `rgba(96,165,250,${a})`;
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Keyboard ─────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); }
+  if (e.key === 'Escape') {
+    closeSettings();
+    closeAimModal();
+    closeImproveModal();
+  }
+});
+
+// ── File System API check ────────────────────────────────
+if (!window.showDirectoryPicker) {
+  document.getElementById('apibanner').style.display = 'block';
+}
+
+// ══════════════════════════════════════════════════════════
+// AI — OpenAI
+// ══════════════════════════════════════════════════════════
+
+function loadAiSettings() {
+  try {
+    const stored = localStorage.getItem('qc_ai_cfg');
+    if (stored) Object.assign(aiCfg, JSON.parse(stored));
+  } catch (_) {}
+}
+
+function saveAiSettings() {
+  localStorage.setItem('qc_ai_cfg', JSON.stringify(aiCfg));
+}
+
+// ── Settings Modal ───────────────────────────────────────
+function renderModelGrid() {
+  const grid = document.getElementById('models-grid');
+  grid.innerHTML = '';
+  AI_MODELS.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'model-card' + (aiCfg.model === m.id ? ' sel' : '');
+    card.dataset.id = m.id;
+    card.onclick = () => selectModelCard(m.id);
+    const vc = m.vendor.toLowerCase().replace(/[^a-z]/g, '-');
+    const vendorLabel = m.vendor.charAt(0).toUpperCase() + m.vendor.slice(1);
+    card.innerHTML = `<div class="mc-label">${esc(m.label)}</div>
+      <span class="mc-vendor vendor-${vc}">${esc(vendorLabel)}</span>`;
+    grid.appendChild(card);
+  });
+}
+
+async function refreshCatalog() {
+  const btn    = document.getElementById('btn-refresh-catalog');
+  const status = document.getElementById('catalog-status');
+  const pat    = document.getElementById('sm-pat').value.trim() || aiCfg.pat;
+
+  btn.disabled = true;
+  status.textContent = 'Loading…';
+
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (pat) headers['Authorization'] = `Bearer ${pat}`;
+
+    const res = await fetch(AI_CATALOG, { headers });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const raw = Array.isArray(data) ? data : (data.models || data.data || []);
+
+    if (!raw.length) throw new Error('Empty catalog response');
+
+    // OpenAI's /v1/models list includes embeddings, tts, whisper, dall-e, moderation, etc.
+    // Keep only chat-capable text models.
+    const EXCLUDE = /embedding|whisper|tts|audio|realtime|transcribe|dall-e|moderation|davinci|babbage|search/i;
+    const chatModels = raw.filter(m => m.id && !EXCLUDE.test(m.id));
+
+    AI_MODELS = chatModels.map(m => {
+      const id = m.id || '';
+      return { id, label: id, vendor: 'openai' };
+    }).filter(m => m.id).sort((a, b) => b.id.localeCompare(a.id));
+
+    renderModelGrid();
+    status.textContent = `✓ ${AI_MODELS.length} models loaded`;
+    setTimeout(() => { status.textContent = ''; }, 3000);
+  } catch (e) {
+    status.textContent = `✗ ${e.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function selectModelCard(id) {
+  document.querySelectorAll('.model-card').forEach(c => {
+    c.classList.toggle('sel', c.dataset.id === id);
+  });
+  document.getElementById('sm-custom-model').value = '';
+}
+
+function openSettings() {
+  document.getElementById('sm-pat').value = aiCfg.pat || '';
+  document.getElementById('sm-custom-model').value = '';
+  renderModelGrid();
+  document.getElementById('test-result').textContent = '';
+  document.getElementById('settings-modal').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settings-modal').classList.remove('open');
+}
+
+function saveSettings() {
+  aiCfg.pat = document.getElementById('sm-pat').value.trim();
+  const custom = document.getElementById('sm-custom-model').value.trim();
+  if (custom) {
+    aiCfg.model = custom;
+  } else {
+    const selCard = document.querySelector('.model-card.sel');
+    if (selCard) aiCfg.model = selCard.dataset.id;
+  }
+  saveAiSettings();
+  updateAiStripState();
+  closeSettings();
+}
+
+function updateAiStripState() {
+  const hasCfg = !!(aiCfg.pat);
+  document.getElementById('btn-settings').classList.toggle('configured', hasCfg);
+
+  const badge  = document.getElementById('ai-model-badge');
+  const nocfg  = document.getElementById('ai-nocfg');
+  if (hasCfg) {
+    badge.style.display = 'flex';
+    nocfg.style.display = 'none';
+    const m = AI_MODELS.find(x => x.id === aiCfg.model);
+    document.getElementById('ai-model-label').textContent = m ? m.label : aiCfg.model;
+  } else {
+    badge.style.display = 'none';
+    nocfg.style.display = 'inline';
+  }
+  setAiBtnsEnabled(hasCfg);
+}
+
+function setAiBtnsEnabled(on) {
+  ['ai-btn-improve','ai-btn-review','ai-btn-section'].forEach(id => {
+    document.getElementById(id).disabled = !on;
+  });
+}
+
+// ── Test Connection ──────────────────────────────────────
+async function testConnection() {
+  const pat = document.getElementById('sm-pat').value.trim();
+  const custom = document.getElementById('sm-custom-model').value.trim();
+  const selCard = document.querySelector('.model-card.sel');
+  const model = custom || (selCard?.dataset.id) || aiCfg.model;
+
+  if (!pat) {
+    document.getElementById('test-result').innerHTML = '<span class="test-err">Enter an API key first.</span>';
+    return;
+  }
+
+  const btn = document.getElementById('btn-test');
+  btn.disabled = true;
+  document.getElementById('test-result').innerHTML = '<span class="test-loading">Testing…</span>';
+
+  try {
+    const res = await fetch(AI_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${pat}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: 'user', content: 'Reply with the word CONNECTED only.' }],
+        max_tokens: 10
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(`HTTP ${res.status}: ${err?.error?.message || res.statusText}`);
+    }
+
+    const data = await res.json();
+    const reply = data?.choices?.[0]?.message?.content?.trim() || '(empty)';
+    document.getElementById('test-result').innerHTML =
+      `<span class="test-ok">✓ Connected · Model replied: "${esc(reply)}"</span>`;
+  } catch (e) {
+    document.getElementById('test-result').innerHTML =
+      `<span class="test-err">✗ ${esc(e.message)}</span>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ── OpenAI API Call ──────────────────────────────────────
+async function callOpenAI(messages, maxTokens = 2048) {
+  const res = await fetch(AI_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${aiCfg.pat}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: aiCfg.model,
+      messages,
+      max_tokens: maxTokens,
+      temperature: 0.4
+    })
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(`HTTP ${res.status}: ${err?.error?.message || res.statusText}`);
+  }
+
+  const data = await res.json();
+  return data?.choices?.[0]?.message?.content || '';
+}
+
+// ── AI Actions ───────────────────────────────────────────
+function getCurrentBody() {
+  const f = files[sel];
+  if (!f || f.type !== 'agent') return '';
+  syncFormToState();
+  return f.body;
+}
+
+function getAgentContext() {
+  const f = files[sel];
+  if (!f) return '';
+  const m = f.meta || {};
+  return `Agent: ${m.persona_name || sel}\nRole: ${m.persona_role || ''}\nFrameworks: ${m.frameworks || ''}`;
+}
+
+function setAiLoading(loading) {
+  const btns = ['ai-btn-improve','ai-btn-review','ai-btn-section'];
+  btns.forEach(id => {
+    const btn = document.getElementById(id);
+    btn.disabled = loading || !aiCfg.pat;
+    if (loading) btn.classList.add('loading');
+    else btn.classList.remove('loading');
+  });
+}
+
+async function aiImprove(userInstructions) {
+  const body = getCurrentBody();
+  if (!body.trim()) { alert('Agent body is empty — nothing to improve.'); return; }
+
+  setAiLoading(true);
+  dismissAiPanel();
+
+  const extraInstructions = userInstructions
+    ? `\n\nAdditional instructions from the user:\n${userInstructions}`
+    : '';
+
+  try {
+    const result = await callOpenAI([
+      {
+        role: 'system',
+        content: `You are an expert at writing AI agent prompts for software quality analysis.
+Your task is to improve a QA agent definition written in markdown.
+
+Improve it by:
+1. Making each "What to look for" item more specific with concrete, actionable examples
+2. Expanding coverage for areas that are thin or missing for this specialization
+3. Ensuring the output template (per finding) is complete and structured
+4. Adding real-world failure scenarios that a developer might overlook${extraInstructions}
+
+Return ONLY the improved markdown body content — no frontmatter, no preamble, no explanations.`
+      },
+      {
+        role: 'user',
+        content: `${getAgentContext()}\n\n--- CURRENT BODY ---\n${body}`
+      }
+    ]);
+
+    showAiPanel(result, 'suggestion', '✨ Improved Prompt');
+  } catch (e) {
+    alert('AI error: ' + e.message);
+  } finally {
+    setAiLoading(false);
+  }
+}
+
+async function aiReview() {
+  const body = getCurrentBody();
+  if (!body.trim()) { alert('Agent body is empty — nothing to review.'); return; }
+
+  setAiLoading(true);
+  dismissAiPanel();
+
+  try {
+    const result = await callOpenAI([
+      {
+        role: 'system',
+        content: `You are a senior QA director evaluating AI agent definitions for software testing.
+Analyse the agent and respond with this exact structure:
+
+**Score: X/100**
+
+**Strengths**
+- [what this agent does well — be specific]
+
+**Coverage Gaps**
+- [important areas missing for this specialization]
+
+**Top 3 Improvements** (highest impact first)
+1. [specific change with example]
+2. [specific change with example]
+3. [specific change with example]
+
+Be direct. Reference actual content from the definition.`
+      },
+      {
+        role: 'user',
+        content: `${getAgentContext()}\n\n--- BODY ---\n${body}`
+      }
+    ], 1024);
+
+    lastReviewContent = result;
+    showAiPanel(result, 'review', '🔍 Quality Review');
+  } catch (e) {
+    alert('AI error: ' + e.message);
+  } finally {
+    setAiLoading(false);
+  }
+}
+
+async function aiAddSectionWithPrompt(userRequest) {
+  const body = getCurrentBody();
+
+  setAiLoading(true);
+  dismissAiPanel();
+
+  try {
+    const result = await callOpenAI([
+      {
+        role: 'system',
+        content: `You are an expert at designing QA agent prompts.
+Add a new markdown section to the existing agent body based on the user's request.
+The section must match the agent's style: use the same heading levels, bullet structure, and terminology.
+Return ONLY the new markdown section — nothing else.`
+      },
+      {
+        role: 'user',
+        content: `${getAgentContext()}\n\nExisting body:\n${body}\n\nNew section requested:\n${userRequest}`
+      }
+    ]);
+
+    showAiPanel(result, 'suggestion', '＋ New Section');
+  } catch (e) {
+    alert('AI error: ' + e.message);
+  } finally {
+    setAiLoading(false);
+  }
+}
+
+async function aiApplyReviewSuggestions() {
+  const body = getCurrentBody();
+  if (!body.trim() || !lastReviewContent) return;
+
+  setAiLoading(true);
+  dismissAiPanel();
+
+  try {
+    const result = await callOpenAI([
+      {
+        role: 'system',
+        content: `You are an expert at improving AI agent prompts for software quality analysis.
+You will receive a QA agent body and a quality review of that body.
+Apply the improvements identified in the review — especially the "Top 3 Improvements" — to produce an enhanced version.
+Keep the same structure and style; only improve content where the review identified gaps or weaknesses.
+Return ONLY the improved markdown body content — no frontmatter, no preamble, no explanations.`
+      },
+      {
+        role: 'user',
+        content: `${getAgentContext()}\n\n--- CURRENT BODY ---\n${body}\n\n--- QUALITY REVIEW ---\n${lastReviewContent}`
+      }
+    ]);
+
+    showAiPanel(result, 'suggestion', '✦ Applied Review Suggestions');
+  } catch (e) {
+    alert('AI error: ' + e.message);
+  } finally {
+    setAiLoading(false);
+  }
+}
+
+// ── AI Panel ─────────────────────────────────────────────
+function showAiPanel(content, mode, title) {
+  lastAiContent = content;
+  aiPanelMode = mode;
+
+  const m = AI_MODELS.find(x => x.id === aiCfg.model);
+  document.getElementById('ai-panel-model').textContent = m ? m.label : aiCfg.model;
+  document.getElementById('ai-panel-icon').textContent = title.split(' ')[0];
+  document.getElementById('ai-panel-title-text').textContent = title;
+
+  const body = document.getElementById('ai-panel-body');
+  body.textContent = content;
+  body.className = 'ai-panel-body' + (mode === 'review' ? ' review-mode' : '');
+
+  const footer = document.getElementById('ai-panel-footer');
+  if (mode === 'review') {
+    footer.innerHTML = `
+      <button class="btn-ai-apply btn-apply-review" onclick="aiApplyReviewSuggestions()">✦ Apply Suggestions</button>
+      <button class="btn-ai-dismiss" onclick="dismissAiPanel()">Close</button>`;
+  } else {
+    footer.innerHTML = `
+      <button class="btn-ai-apply"  onclick="applyAiSuggestion()">↩ Replace</button>
+      <button class="btn-ai-append" onclick="appendAiSuggestion()">＋ Append</button>
+      <button class="btn-ai-dismiss" onclick="dismissAiPanel()">Discard</button>`;
+  }
+
+  document.getElementById('ai-panel').style.display = 'flex';
+
+  // Shrink textarea to make room
+  const ta = document.getElementById('body-ta');
+  ta.style.flex = '1';
+  ta.style.minHeight = '80px';
+}
+
+function dismissAiPanel() {
+  document.getElementById('ai-panel').style.display = 'none';
+  const ta = document.getElementById('body-ta');
+  ta.style.flex = '1';
+}
+
+function applyAiSuggestion() {
+  if (!sel || !lastAiContent) return;
+  document.getElementById('body-ta').value = lastAiContent;
+  if (files[sel]) files[sel].body = lastAiContent;
+  dirty();
+  dismissAiPanel();
+}
+
+function appendAiSuggestion() {
+  if (!sel || !lastAiContent) return;
+  const ta = document.getElementById('body-ta');
+  ta.value = ta.value.trimEnd() + '\n\n' + lastAiContent;
+  if (files[sel]) files[sel].body = ta.value;
+  dirty();
+  dismissAiPanel();
+}
+
+// ── Add Section Modal ─────────────────────────────────────
+function openAimModal() {
+  document.getElementById('aim-ta').value = '';
+  document.getElementById('ai-input-modal').classList.add('open');
+  setTimeout(() => document.getElementById('aim-ta').focus(), 50);
+}
+
+function closeAimModal() {
+  document.getElementById('ai-input-modal').classList.remove('open');
+}
+
+function submitAimModal() {
+  const req = document.getElementById('aim-ta').value.trim();
+  if (!req) return;
+  closeAimModal();
+  aiAddSectionWithPrompt(req);
+}
+
+function aimKeydown(e) {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitAimModal();
+}
+
+// ── Improve Modal ─────────────────────────────────────────
+function openImproveModal() {
+  const body = getCurrentBody();
+  if (!body.trim()) { alert('Agent body is empty — nothing to improve.'); return; }
+  document.getElementById('aim-improve-ta').value = '';
+  document.getElementById('ai-improve-modal').classList.add('open');
+  setTimeout(() => document.getElementById('aim-improve-ta').focus(), 50);
+}
+
+function closeImproveModal() {
+  document.getElementById('ai-improve-modal').classList.remove('open');
+}
+
+function submitImproveModal() {
+  const instructions = document.getElementById('aim-improve-ta').value.trim();
+  closeImproveModal();
+  aiImprove(instructions || undefined);
+}
+
+function aimImproveKeydown(e) {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitImproveModal();
+}
+</script>
+</body>
+</html>

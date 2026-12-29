@@ -13,12 +13,13 @@ Plugin do Claude Code com dois agentes de QA:
 
 **Pré-requisitos:** Claude Code e Google Chrome. O Node.js é instalado, se faltar, na primeira utilização do `/uivalidate`.
 
-1. **Instalar o plugin.** No Claude Code:
-   ```
-   /plugin marketplace add APortugalCegid/QAAgents
-   /plugin install qa-tools@qa-tools-marketplace
-   ```
-   Na aplicação desktop, o plugin gere-se no ecrã "Your plugins".
+1. **Instalar o plugin.**
+   - **Pela aplicação (recomendado):** abrir a gestão de plugins (ecrã "Your plugins"), abrir a gestão de marketplaces e adicionar `APortugalCegid/QAAgents`; depois adicionar o plugin `qa-tools` a partir desse marketplace e abrir uma sessão nova.
+   - **Por comandos**, no Claude Code ou no terminal:
+     ```
+     /plugin marketplace add APortugalCegid/QAAgents
+     /plugin install qa-tools@qa-tools-marketplace
+     ```
 2. **Usar o `/qa`:** funciona logo, sem mais preparação.
 3. **Usar o `/uivalidate`:** na primeira vez deteta o que falta (Node.js, dependências, atalho do Chrome QA) e pergunta se pode preparar a máquina. Aceitar e, no atalho **Chrome QA (debug)**, iniciar sessão no Azure DevOps (uma vez).
 
@@ -32,7 +33,7 @@ Correr o script encontrado com `powershell -ExecutionPolicy Bypass -File "<camin
 
 ```
 /qa security,wcag
-/uivalidate plan=1603424 suite=Sales
+/uivalidate plan=12345 suite=Sales
 /uivalidate fonte=excel ficheiro=meus-tcs.xlsx url=http://127.0.0.1:5500
 ```
 
@@ -60,6 +61,7 @@ Se o gestor não oferecer a opção de atualizar, remover e voltar a instalar (o
 ## Para quem mantém o plugin
 
 - Cada agente do `/qa` tem o seu ficheiro em `plugins/qa-tools/agent-definitions/{id}.md` (fonte única). O `/qa` lê apenas os agentes pedidos. Para ajustar ou acrescentar um agente, editar/criar esse ficheiro (não aparece como comando no menu) e acrescentá-lo à tabela do `/qa ?` em `commands/qa.md`.
+- **Editor de agentes:** abrir `tools/qualitycheck-editor.html` no Chrome ou Edge, clicar em *Open plugin folder* e escolher `plugins/qa-tools` (ou a raiz do repositório). Permite editar cada agente, ligá-lo/desligá-lo (atualiza a linha `Empty` do `qa.md`) e gravar diretamente nos ficheiros do plugin. Depois de gravar: subir a versão no `plugin.json`, commit e push. O editor guarda a chave da OpenAI (opcional, para a melhoria por IA) só no browser de quem a introduz.
 - Os comandos e agentes estão em inglês; este README está em português.
 
 Passos de publicação:

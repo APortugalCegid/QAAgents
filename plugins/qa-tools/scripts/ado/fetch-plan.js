@@ -4,7 +4,7 @@
 
 (async function fetchAdoPlan(planId) {
 
-  // Extrair org e project do URL actual (ex: dev.azure.com/cegid/myproject/...)
+  // Extrair org e project do URL actual (ex: dev.azure.com/organizacao/projeto/...)
   const match = window.location.href.match(/dev\.azure\.com\/([^/]+)\/([^/?#]+)/);
   if (!match) {
     throw new Error('Não está numa tab do Azure DevOps. URL actual: ' + window.location.href);
