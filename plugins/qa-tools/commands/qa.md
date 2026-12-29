@@ -68,10 +68,10 @@ Analyze a **single artifact** — do not explore the wider project. Use in prior
 
 ## STEP 3 — Load agent definitions
 
-Each agent is defined in its own file: `${CLAUDE_PLUGIN_ROOT}/commands/agents/{id}.md` (frontmatter with persona and frameworks, then "What to look for" and "Output per finding").
+Each agent is defined in its own file: `${CLAUDE_PLUGIN_ROOT}/agent-definitions/{id}.md` (frontmatter with persona and frameworks, then "What to look for" and "Output per finding").
 
 For **each selected agent only** (never load unselected ones):
-1. Read `${CLAUDE_PLUGIN_ROOT}/commands/agents/{id}.md`.
+1. Read `${CLAUDE_PLUGIN_ROOT}/agent-definitions/{id}.md`.
 2. Adopt its persona, frameworks and "What to look for" as the lens for the analysis.
 3. If the file cannot be read, report `agent {id}: definition not found` and continue with the others. Do not fall back to improvised definitions.
 

@@ -492,8 +492,16 @@ TC-003 Gravar sem nome ................... <span class="r">Failed</span>  3.7s
 </table>
 
 <h3>Atualizações</h3>
-<div class="term"><span class="p">&gt;</span> <span class="c">/plugin marketplace update qa-tools-marketplace</span>
-<span class="p">&gt;</span> <span class="c">/plugin update qa-tools@qa-tools-marketplace</span></div>
+<div class="steps">
+  <div class="step"><b>1</b>No Claude Code, escreve <code class="cp">/plugin</code> para abrir o gestor de plugins</div>
+  <div class="step"><b>2</b>Atualiza o marketplace <i>qa-tools-marketplace</i></div>
+  <div class="step"><b>3</b>Atualiza o plugin <i>qa-tools</i> (deve passar a mostrar a versão mais recente)</div>
+  <div class="step"><b>4</b>Reinicia o Claude Code</div>
+</div>
+<p>Se o gestor não oferecer a opção de atualizar, remove o plugin e volta a instalá-lo:</p>
+<div class="term"><span class="p">&gt;</span> <span class="c">/plugin uninstall qa-tools@qa-tools-marketplace</span>
+<span class="p">&gt;</span> <span class="c">/plugin install qa-tools@qa-tools-marketplace</span></div>
+<div class="note">Se escreveres um subcomando que o Claude Code não reconheça, ele limita-se a abrir o gestor de plugins. Não é um erro: usa as opções do gestor.</div>
 <p>Reinicia o Claude Code. Os dados em <code>%USERPROFILE%\qa-tools</code> não são afetados.</p>
 </section>
 

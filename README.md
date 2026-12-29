@@ -37,9 +37,15 @@ Resultados em `%USERPROFILE%\qa-tools\runs\` (corridas) e `%USERPROFILE%\qa-tool
 
 ## Atualização
 
+1. No Claude Code, escrever `/plugin` (abre o gestor de plugins).
+2. Atualizar o marketplace `qa-tools-marketplace` e depois o plugin `qa-tools` (deve passar a mostrar a versão mais recente).
+3. Reiniciar o Claude Code.
+
+Se o gestor não oferecer a opção de atualizar, remover e voltar a instalar (os dados em `%USERPROFILE%\qa-tools` não são afetados):
+
 ```
-/plugin marketplace update qa-tools-marketplace
-/plugin update qa-tools@qa-tools-marketplace
+/plugin uninstall qa-tools@qa-tools-marketplace
+/plugin install qa-tools@qa-tools-marketplace
 ```
 
 ## Regras
@@ -50,7 +56,7 @@ Resultados em `%USERPROFILE%\qa-tools\runs\` (corridas) e `%USERPROFILE%\qa-tool
 
 ## Para quem mantém o plugin
 
-- Cada agente do `/qa` tem o seu ficheiro em `plugins/qa-tools/commands/agents/{id}.md` (fonte única). O `/qa` lê apenas os agentes pedidos. Para ajustar ou acrescentar um agente, editar/criar esse ficheiro e acrescentá-lo à tabela do `/qa ?` em `commands/qa.md`.
+- Cada agente do `/qa` tem o seu ficheiro em `plugins/qa-tools/agent-definitions/{id}.md` (fonte única). O `/qa` lê apenas os agentes pedidos. Para ajustar ou acrescentar um agente, editar/criar esse ficheiro (não aparece como comando no menu) e acrescentá-lo à tabela do `/qa ?` em `commands/qa.md`.
 - Os comandos e agentes estão em inglês; este README está em português.
 
 Passos de publicação:
