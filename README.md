@@ -9,21 +9,24 @@ Plugin do Claude Code com dois agentes de QA:
 | `/qa` | Análise especializada de um artefacto (17 agentes: functional, security, wcag, usability, …). `/qa ?` lista-os. |
 | `/uivalidate` | Executa uma checklist de validação de formulário (fonte ADO, Excel, TXT ou PDF) no browser e gera relatório com evidências. `/uivalidate ?` mostra os parâmetros. |
 
-## Instalação (uma vez por máquina)
+## Instalação
 
-**Pré-requisitos:** Claude Code, Node.js 18+ (LTS) e Google Chrome.
+**Pré-requisitos:** Claude Code e Google Chrome. O Node.js é instalado, se faltar, na primeira utilização do `/uivalidate`.
 
-1. No Claude Code:
+1. **Instalar o plugin.** No Claude Code:
    ```
    /plugin marketplace add APortugalCegid/QAAgents
    /plugin install qa-tools@qa-tools-marketplace
    ```
-2. Num PowerShell, preparar a máquina (instala dependências e cria o atalho do Chrome):
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.claude\plugins\marketplaces\qa-tools-marketplace\plugins\qa-tools\setup\setup-qa.ps1"
-   ```
-   > Se o caminho acima não existir, o `/plugin` mostra onde o plugin ficou instalado; o script está em `setup\setup-qa.ps1`.
-3. Abrir o atalho **Chrome QA (debug)** do ambiente de trabalho e iniciar sessão no Azure DevOps (fica guardado nesse perfil).
+   Na aplicação desktop, o plugin gere-se no ecrã "Your plugins".
+2. **Usar o `/qa`:** funciona logo, sem mais preparação.
+3. **Usar o `/uivalidate`:** na primeira vez deteta o que falta (Node.js, dependências, atalho do Chrome QA) e pergunta se pode preparar a máquina. Aceitar e, no atalho **Chrome QA (debug)**, iniciar sessão no Azure DevOps (uma vez).
+
+Alternativa manual à preparação automática (PowerShell):
+```powershell
+Get-ChildItem "$env:USERPROFILE\.claude\plugins" -Recurse -Filter setup-qa.ps1 | Select-Object -ExpandProperty FullName
+```
+Correr o script encontrado com `powershell -ExecutionPolicy Bypass -File "<caminho>"`.
 
 ## Utilização
 

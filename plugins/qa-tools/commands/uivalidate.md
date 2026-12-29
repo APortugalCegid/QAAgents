@@ -35,21 +35,31 @@ Examples:
 ```
 
 ## Argument parsing
-Extract `plan`, `suite`, `fonte`, `ficheiro`, `pasta`, `url`. If the minimum is missing (a `plan`, or `fonte` + `ficheiro`), ask the user only for what is missing.
+**Order matters.** Before asking the user for anything, run the "Machine prepared" check of step 0 (`QA_HOME` exists and `node --version` works), **even when no argument was given**. If it fails, offer the automatic setup first. Never ask for missing parameters while the machine is unprepared.
+
+Then extract `plan`, `suite`, `fonte`, `ficheiro`, `pasta`, `url`. If the minimum is missing (a `plan`, or `fonte` + `ficheiro`), ask the user only for what is missing. The `QA_HOME\node_modules\xlsx` check of step 0 is done as soon as `fonte` is known and is not `ado`.
 
 ---
 
 ## Workflow
 
-### 0. Prerequisite checks (before anything else)
-Fail early with an actionable message:
+### 0. Prerequisite checks and automatic setup (before anything else)
+Check in this order. Stop at the first problem and handle it as described:
 
 | Check | How | If it fails |
 |---|---|---|
-| `QA_HOME` folder exists | `Test-Path $env:USERPROFILE\qa-tools` | *"Run the plugin's `setup-qa.ps1` (see README)."* |
-| Debug Chrome is running | `browser_tabs` responds | *"Open the 'Chrome QA (debug)' shortcut and retry."* |
-| ADO tab authenticated | a tab on `dev.azure.com` (only if `fonte=ado`) | *"Open Azure DevOps in Chrome QA (debug) and sign in."* |
-| Node dependencies (excel/pdf only) | `QA_HOME\node_modules\xlsx` exists | *"Run `setup-qa.ps1` again."* |
+| Machine prepared | `QA_HOME` exists, `node --version` works and, when `fonte≠ado`, `QA_HOME\node_modules\xlsx` exists. The first two are checked right away, even with no arguments (see "Argument parsing") | **Offer the automatic setup** (below) |
+| Browser available | The Claude in Chrome extension is connected, or the debug Chrome answers `browser_tabs` | Use the extension if the user asked for it. Otherwise: *"Open the 'Chrome QA (debug)' shortcut (created by the setup) and retry."* |
+| ADO tab authenticated | A tab on `dev.azure.com` (only if `fonte=ado`) | *"Open Azure DevOps in the browser you are using and sign in."* |
+
+If the user chose the Claude in Chrome extension and `fonte=ado`, no setup is needed: skip the "Machine prepared" check.
+
+**Automatic setup (only with explicit confirmation):**
+1. Tell the user exactly what is missing and ask: *"The machine is not prepared (missing: …). Can I prepare it now? This may install Node.js LTS with winget (it can ask for administrator permission), install the script dependencies and create the 'Chrome QA (debug)' shortcut."*
+2. Only after an explicit yes, run in PowerShell:
+   `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/setup/setup-qa.ps1" -Yes`
+3. If Node.js was just installed and is still not visible, ask the user to close and reopen PowerShell and Claude Code, then retry the command.
+4. If the script fails, show its message and point to the manual steps in the README. Never run the setup without confirmation.
 
 ### 1. Preparation
 1. Timestamp `YYYYMMDD-HHMM`.

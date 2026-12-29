@@ -78,6 +78,13 @@
 <h2>Visão geral</h2>
 <p>O plugin <b>qa-tools</b> junta dois comandos ao Claude Code. O <code>/qa</code> analisa um artefacto com agentes especializados. O <code>/uivalidate</code> executa uma checklist num formulário, através de um Chrome dedicado ao QA.</p>
 
+<div class="note"><b>Em resumo, 3 passos:</b>
+<ol style="margin:6px 0 0 18px;padding:0">
+<li><b>Instala o plugin</b> (secção 2).</li>
+<li><b>Usa o <code>/qa</code></b>: funciona logo, não precisa de mais nada.</li>
+<li><b>Usa o <code>/uivalidate</code></b>: na primeira vez deteta o que falta (Node.js, dependências, Chrome QA) e pergunta se pode preparar a máquina. Só tens de aceitar e entrar no Azure DevOps uma vez.</li>
+</ol></div>
+
 <svg viewBox="0 0 920 330" width="100%" role="img" aria-label="Arquitetura: Tester, Claude Code com plugin, Playwright MCP, Chrome QA debug com separadores ADO e Aplicação, pasta de dados">
   <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#5b6578"/></marker></defs>
   <rect x="10" y="110" width="130" height="90" rx="10" fill="#fff" stroke="#c8d0e0"/>
@@ -127,7 +134,7 @@
 <table>
 <tr><th>Preciso de</th><th>Como verificar</th><th>Se faltar</th></tr>
 <tr><td>Claude Code com sessão iniciada</td><td><code class="cp">claude --version</code> no PowerShell mostra uma versão</td><td>Pedir ao gestor de qualidade</td></tr>
-<tr><td>Node.js 18 ou superior (LTS)</td><td><code class="cp">node --version</code> no PowerShell</td><td>O script do ponto 3 oferece instalá-lo (com o winget); ou instalar em nodejs.org</td></tr>
+<tr><td>Node.js 18 ou superior (LTS)</td><td>Só é preciso para o <code>/uivalidate</code>. <b>Não precisas de o instalar antes</b>: o <code>/uivalidate</code> oferece instalá-lo na primeira utilização</td><td>Aceitar a preparação automática, ou instalar em nodejs.org</td></tr>
 <tr><td>Google Chrome</td><td>Está instalado</td><td>Instalar</td></tr>
 <tr><td>Acesso ao Azure DevOps</td><td>Abres o teu plano de testes no browser</td><td>Pedir acesso</td></tr>
 <tr><td>Acesso à internet (npm e GitHub)</td><td>Abres github.com e npmjs.com</td><td>Ver o ponto 10 (proxy / VPN)</td></tr>
@@ -136,10 +143,7 @@
 
 <section id="instalar">
 <h2><span class="n">2</span>Instalar o plugin</h2>
-<div class="note warn"><b>Atenção ao ecrã onde escreves.</b> Os comandos que começam por <code>/</code> (como <code>/plugin</code>, <code>/qa</code>) escrevem-se <b>dentro do Claude Code</b>, na caixa de mensagem, e <u>não</u> no PowerShell. No PowerShell dão o erro <i>"The term '/plugin' is not recognized"</i>.</div>
-<p><b>Como abrir o Claude Code:</b> abre o PowerShell e escreve o comando abaixo. Quando aparecer a caixa de mensagem do Claude Code, já estás lá dentro.</p>
-<div class="term"><span class="p">PS&gt;</span> <span class="c">claude</span></div>
-<p>Depois, no Claude Code, escreve os dois comandos, um de cada vez:</p>
+<p>Escreve os dois comandos, um de cada vez, <b>no Claude Code ou no terminal</b>:</p>
 <div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Claude Code</div>
 <div class="term"><span class="p">&gt;</span> <span class="c">/plugin marketplace add APortugalCegid/QAAgents</span>
 <span class="g">✓ Marketplace "qa-tools-marketplace" adicionado</span>
@@ -155,11 +159,14 @@
 </section>
 
 <section id="preparar">
-<h2><span class="n">3</span>Preparar a máquina <span class="tag">uma só vez</span></h2>
-<p>Este passo instala as dependências dos scripts e cria o atalho <b>Chrome QA (debug)</b> no ambiente de trabalho.</p>
-<p><b>3.1</b> Abre o PowerShell e localiza o script:</p>
+<h2><span class="n">3</span>Preparar a máquina <span class="tag">automático, só para o /uivalidate</span></h2>
+<p><b>Não precisas de fazer nada à parte.</b> Na primeira vez que usares o <code>/uivalidate</code>, ele verifica o que falta e pergunta: <i>"A máquina não está preparada. Posso prepará-la agora?"</i> Responde que sim. A preparação instala o Node.js LTS (se faltar, com o <code>winget</code>), instala as dependências dos scripts, cria a pasta <code>%USERPROFILE%\qa-tools</code> e o atalho <b>Chrome QA (debug)</b>. O <code>/qa</code> não precisa desta preparação.</p>
+<div class="note warn">Cada ação que o agente pede (por exemplo correr o script, ou instalar o Node.js) tem de ser aprovada por ti. A instalação do Node.js pode pedir permissões de administrador.</div>
+<h3>Alternativa manual</h3>
+<p>Se preferires, ou se a preparação automática falhar, podes correr o script tu próprio.</p>
+<p><b>1.</b> Abre o PowerShell e localiza o script:</p>
 <div class="term"><span class="p">PS&gt;</span> <span class="c">Get-ChildItem "$env:USERPROFILE\.claude\plugins" -Recurse -Filter setup-qa.ps1 | Select-Object -ExpandProperty FullName</span></div>
-<p><b>3.2</b> Corre-o, substituindo pelo caminho que apareceu:</p>
+<p><b>2.</b> Corre-o, substituindo pelo caminho que apareceu:</p>
 <div class="term"><span class="p">PS&gt;</span> <span class="c">powershell -ExecutionPolicy Bypass -File "&lt;caminho-que-apareceu&gt;"</span>
 
 <span class="d">[1/4] Pré-requisitos</span>
@@ -480,7 +487,7 @@ TC-003 Gravar sem nome ................... <span class="r">Failed</span>  3.7s
 <tr><td><i>"The term '/plugin' is not recognized"</i> (ou o mesmo erro com <code>/qa</code>)</td><td>O comando foi escrito no PowerShell em vez de no Claude Code</td><td>Escrever <code class="cp">claude</code> no PowerShell e repetir o comando na caixa de mensagem do Claude Code</td></tr>
 <tr><td><code>/qa</code> não aparece</td><td>Plugin não instalado ou Claude Code não reiniciado</td><td>Repetir o ponto 2 e reiniciar</td></tr>
 <tr><td><code>/plugin marketplace add</code> falha</td><td>Sem acesso ao GitHub</td><td>Verificar rede/VPN e tentar novamente</td></tr>
-<tr><td>"Run the plugin's setup-qa.ps1"</td><td>Máquina por preparar</td><td>Repetir o ponto 3</td></tr>
+<tr><td>"Run the plugin's setup-qa.ps1"</td><td>Máquina por preparar</td><td>Aceitar a preparação automática do <code>/uivalidate</code>, ou correr o script manualmente (ponto 3)</td></tr>
 <tr><td>"Node.js não encontrado"</td><td>Node não instalado e a instalação automática foi recusada ou o <code>winget</code> não existe</td><td>Instalar o Node LTS em nodejs.org, fechar e abrir o PowerShell e voltar a correr</td></tr>
 <tr><td>Texto com caracteres estranhos (<code>nÃ£o</code>) no script</td><td>Versão antiga do plugin</td><td>Atualizar o plugin (ver "Atualizações") e voltar a correr</td></tr>
 <tr><td><code>npm install</code> ou <code>npx</code> falha</td><td>Proxy ou rede da empresa a bloquear o npm</td><td>Tentar fora da VPN ou pedir ajuda ao IT</td></tr>
