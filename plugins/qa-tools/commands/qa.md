@@ -97,12 +97,12 @@ Applies to **every selected agent** when the artifact belongs to Cegid Primavera
 - If the help cannot be reached or does not cover the rule, continue and label the point **"assumed domain rule"**.
 - Skip this block entirely when the artifact is not a Cegid ERP, or when it is irrelevant to the agent's analysis (e.g. TLS headers, load profiles).
 
-The orchestration rules in STEPS 4 and 5 (finding limits, score, output format) override any per-agent output format.
+The orchestration rules in STEPS 4 and 5 (finding limits, score, output format) override any per-agent output format — **except for `testcases`**, which does not produce findings: it generates test suites in its own format (see its file). For `testcases`, ignore the findings contract, the 5-finding limit, the score and the severity scale; keep only the Product context block and the language rule. If `testcases` runs together with other agents, print its suites after the other agents' sections and leave it out of the score and the Executive Summary counts.
 
 
 ## STEP 4 — Execute analysis
 
-For each selected agent, adopt its role and frameworks from STEP 3. Produce:
+For each selected agent (except `testcases`, see STEP 3), adopt its role and frameworks from STEP 3. Produce:
 
 - **Findings** (common contract — every agent, whatever its own "Output per finding" lists): title · severity (critical/high/medium/low/info) · **evidence** · why (business/security impact) · reproduction · fix (text + code snippet if applicable) · framework reference · confidence 1–10. Fields specific to an agent (e.g. Product, Probability, Trigger) are added on top, never instead.
 - **Score**: `max(0, 100 − critical×20 − high×10 − medium×5 − low×2)`

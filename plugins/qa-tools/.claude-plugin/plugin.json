@@ -1,6 +1,6 @@
 {
   "name": "qa-tools",
-  "version": "1.0.10",
+  "version": "1.0.12",
   "description": "Agentes de QA: /qa (16 especializações, incl. regras de negócio Primavera/PHC) e /uivalidate (validação de formulários a partir de ADO, Excel, TXT ou PDF).",
   "author": { "name": "Quality Management" }
 }
