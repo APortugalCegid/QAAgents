@@ -688,7 +688,7 @@ body {
 
 <script>
 // ── Constants ──────────────────────────────────────────
-const ORDER = ['functional','business','security','wcag','usability','exploratory','ux','performance','load','concurrency','automation','networking','privacy','risk','gdpr','api','sql','testcases'];
+const ORDER = ['functional','business','security','wcag','usability','exploratory','ux','performance','load','concurrency','automation','privacy','risk','api','sql','testcases'];
 
 const AI_ENDPOINT  = 'https://api.openai.com/v1/chat/completions';
 const AI_CATALOG   = 'https://api.openai.com/v1/models';
@@ -1137,7 +1137,7 @@ function renderSidebar() {
 
   if (files['__skill__']) {
     addLabel(list, 'Skill File');
-    addItem(list, '__skill__', files['__skill__'].handle.name, 'Main skill — 18 agents', '#60a5fa', 'SK', null);
+    addItem(list, '__skill__', files['__skill__'].handle.name, 'Main skill — 16 agents', '#60a5fa', 'SK', null);
   }
 
   const agents = sortedAgentIds();

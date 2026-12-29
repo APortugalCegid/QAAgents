@@ -1,11 +1,11 @@
 ---
-description: Specialized quality analysis (18 agents: functional, business, security, ... testcases) of a single artifact
+description: Specialized quality analysis (16 agents: functional, business, security, ... testcases) of a single artifact
 argument-hint: [agent[,agent...] | all | ?] [,html]
 ---
 
 # QualityCheck — Specialized Testing System
 
-Agents: `functional` · `business` · `security` · `wcag` · `usability` · `exploratory` · `ux` · `performance` · `load` · `concurrency` · `automation` · `networking` · `privacy` · `risk` · `gdpr` · `api` · `sql` · `testcases` — Pass IDs as arguments (empty = `functional`, `business`, `security`). Flags: `,chat` · `,html`
+Agents: `functional` · `business` · `security` · `wcag` · `usability` · `exploratory` · `ux` · `performance` · `load` · `concurrency` · `automation` · `privacy` · `risk` · `api` · `sql` · `testcases` — Pass IDs as arguments (empty = `functional`, `business`, `security`). Flags: `,chat` · `,html`
 
 ## Received argument
 `$ARGUMENTS`
@@ -20,7 +20,8 @@ Parse `$ARGUMENTS` **before** reading any file:
 - **Empty**: run these agents — `functional`, `business`, `security`
 - **Agent ID** (e.g. `security`): run only that agent
 - **Multiple IDs** (e.g. `security,wcag`): run those agents
-- **`all`**: run all 18 agents
+- **`all`**: run all 16 agents
+- **Aliases** (kept for compatibility): `gdpr` → `privacy`, `networking` → `performance`. If an alias and its target are both given, run the agent once.
 - **`chat`** or no flag: output in chat (default)
 - **`html`**: write HTML file to `%USERPROFILE%\qa-tools\reports\` (create the folder if missing)
 
@@ -38,14 +39,12 @@ If `$ARGUMENTS` is exactly `?`, respond with this table and stop:
 | usability     | Usability Expert      | Nielsen heuristics, error recovery, consistency    |
 | exploratory   | Exploratory Tester    | SFDIPOT, edge cases, data, platform, time          |
 | ux            | UX Designer           | Jobs-to-be-Done, onboarding, emotional design      |
-| performance   | Perf Engineer         | Core Web Vitals, LCP/INP/CLS, memory leaks         |
+| performance   | Perf & Network Eng.   | Web Vitals, resources, caching, TLS, HTTP/2 (alias: networking) |
 | load          | Load Engineer         | Pagination, pooling, rate limiting, timeouts       |
 | concurrency   | Systems Engineer      | Lost updates, double submit, ACID, idempotency     |
 | automation    | SDET                  | Test pyramid, POM, data-testid, CI coverage        |
-| networking    | Network Engineer      | TLS, headers, HSTS, mixed content, HTTP/2          |
-| privacy       | Privacy Engineer      | PII, cookie consent, localStorage, exports         |
+| privacy       | Privacy & GDPR        | PII, consent, data rights, cookies (alias: gdpr)   |
 | risk          | Risk Manager          | FMEA, STRIDE, single points of failure             |
-| gdpr          | GDPR Officer          | Consent, data rights, DPO, retention, processors   |
 | api           | API QA Specialist     | OpenAPI, status codes, contracts, idempotency      |
 | sql           | Database Architect    | Query performance, SARGability, deadlocks, integrity |
 | testcases     | TestCase Architect    | Full test suites — default output: chat            |
@@ -93,13 +92,29 @@ The orchestration rules in STEPS 4 and 5 (finding limits, score, output format) 
 
 For each selected agent, adopt its role and frameworks from STEP 3. Produce:
 
-- **Findings**: title · severity (critical/high/medium/low/info) · why (business/security impact) · reproduction · fix (text + code snippet if applicable) · framework reference · confidence 1–10
+- **Findings** (common contract — every agent, whatever its own "Output per finding" lists): title · severity (critical/high/medium/low/info) · **evidence** · why (business/security impact) · reproduction · fix (text + code snippet if applicable) · framework reference · confidence 1–10. Fields specific to an agent (e.g. Product, Probability, Trigger) are added on top, never instead.
 - **Score**: `max(0, 100 − critical×20 − high×10 − medium×5 − low×2)`
 - **Complementary scenarios** and **further exploration** — omit if artifact < 50 lines
 
+### Evidence (mandatory)
+Every finding states **what was observed and where**: screen/field, URL, file and line, or quoted text from the artifact. A finding without observable evidence is not a finding.
+
+### Not verifiable
+If the artifact does not allow observing something an agent would check (e.g. HTTP headers or TLS from a screenshot, performance without profiling, server-side rules from a UI-only view), do **not** invent a finding. List it under **"Not verifiable"** at the end of that agent's section, with what would be needed to verify it (e.g. "network trace", "source code", "second user session"). Not-verifiable items do not count toward the score.
+
+### Severity scale and agent mapping
+Use these anchors for everyone:
+- **critical**: data loss or corruption, wrong tax/accounting result, security bypass, legal non-compliance
+- **high**: blocks or breaks a main process, or exposes sensitive data
+- **medium**: wrong behaviour with a workaround, or a significant weakness
+- **low**: minor deviation, cosmetic or hardening
+- **info**: observation without impact
+
+Agents that use their own scale are converted before scoring: `risk` Critical/High/Medium/Low (probability × impact) map 1:1; `usability` severity 4 = critical, 3 = high, 2 = medium, 1 = low.
+
 Rules:
 - Maximum **5 findings** per agent — most impactful only
-- Never list empty fields; every finding must reference a specific location
+- Never list empty fields
 - If no real issues: score 90–100 and state it clearly
 - Small artifacts (< 50 lines / single function): findings + score only, no extras
 
@@ -131,12 +146,13 @@ Score: [X]/100
 |---|-------|----------|-----------|------------|
 
 **[#N] Title** *(Severity)*
+- **Evidence**: ... (where it was observed)
 - **Why**: ...
 - **Reproduction**: ...
 - **Fix**: ... (+ code if applicable)
 ```
 
-End with **Executive Summary**: total issues by severity, scores, top 3 actions.
+After each agent's findings, add **Not verifiable** (if any). End with **Executive Summary**: total issues by severity, scores, top 3 actions. If two agents reported the same issue, list it once and name both agents.
 
 ---
 
