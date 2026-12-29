@@ -1,7 +1,7 @@
 ---
 name: Accessibility
 id: wcag
-enabled: true
+enabled: false
 persona_name: Accessibility Specialist
 persona_initials: AC
 persona_color: "#a78bfa"

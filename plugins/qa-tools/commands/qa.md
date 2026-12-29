@@ -1,11 +1,11 @@
 ---
-description: Specialized quality analysis (17 agents: functional, security, wcag, ... testcases) of a single artifact
+description: Specialized quality analysis (18 agents: functional, business, security, ... testcases) of a single artifact
 argument-hint: [agent[,agent...] | all | ?] [,html]
 ---
 
 # QualityCheck — Specialized Testing System
 
-Agents: `functional` · `security` · `wcag` · `usability` · `exploratory` · `ux` · `performance` · `load` · `concurrency` · `automation` · `networking` · `privacy` · `risk` · `gdpr` · `api` · `sql` · `testcases` — Pass IDs as arguments (empty = `functional`, `security`, `wcag`). Flags: `,chat` · `,html`
+Agents: `functional` · `business` · `security` · `wcag` · `usability` · `exploratory` · `ux` · `performance` · `load` · `concurrency` · `automation` · `networking` · `privacy` · `risk` · `gdpr` · `api` · `sql` · `testcases` — Pass IDs as arguments (empty = `functional`, `business`, `security`). Flags: `,chat` · `,html`
 
 ## Received argument
 `$ARGUMENTS`
@@ -17,10 +17,10 @@ Agents: `functional` · `security` · `wcag` · `usability` · `exploratory` · 
 Parse `$ARGUMENTS` **before** reading any file:
 
 - **`?`**: print the reference table below and stop — do not proceed further.
-- **Empty**: run these agents — `functional`, `security`, `wcag`
+- **Empty**: run these agents — `functional`, `business`, `security`
 - **Agent ID** (e.g. `security`): run only that agent
 - **Multiple IDs** (e.g. `security,wcag`): run those agents
-- **`all`**: run all 17 agents
+- **`all`**: run all 18 agents
 - **`chat`** or no flag: output in chat (default)
 - **`html`**: write HTML file to `%USERPROFILE%\qa-tools\reports\` (create the folder if missing)
 
@@ -31,7 +31,8 @@ If `$ARGUMENTS` is exactly `?`, respond with this table and stop:
 
 | ID            | Role                  | Focus                                              |
 |---------------|-----------------------|----------------------------------------------------|
-| functional    | QA Engineer           | Business rules, state transitions, boundary values |
+| functional    | QA Engineer           | State transitions, boundary values, downstream impact |
+| business      | ERP Business Analyst  | Primavera/PHC fiscal, VAT and accounting rules     |
 | security      | AppSec Engineer       | OWASP Top 10, injection, access control, audit     |
 | wcag          | A11y Specialist       | WCAG 2.1 AA, ARIA, keyboard, contrast              |
 | usability     | Usability Expert      | Nielsen heuristics, error recovery, consistency    |
@@ -49,7 +50,7 @@ If `$ARGUMENTS` is exactly `?`, respond with this table and stop:
 | sql           | Database Architect    | Query performance, SARGability, deadlocks, integrity |
 | testcases     | TestCase Architect    | Full test suites — default output: chat            |
 
-Default (no args): functional + security + wcag · chat output
+Default (no args): functional + business + security · chat output
 Flags: ,chat (default) · ,html (write file to %USERPROFILE%\qa-tools\reports\)
 Examples: /qa security,wcag · /qa testcases · /qa all,html · /qa sql
 ```
@@ -74,6 +75,16 @@ For **each selected agent only** (never load unselected ones):
 1. Read `${CLAUDE_PLUGIN_ROOT}/agent-definitions/{id}.md`.
 2. Adopt its persona, frameworks and "What to look for" as the lens for the analysis.
 3. If the file cannot be read, report `agent {id}: definition not found` and continue with the others. Do not fall back to improvised definitions.
+
+### Product context (Cegid Primavera / PHC)
+
+Applies to **every selected agent** when the artifact belongs to Cegid Primavera or Cegid PHC (judge from terminology, menus, URL or parameters such as `produto=primavera|phc`). The `business` agent has its own detailed Step 0 and follows that instead.
+
+- Identify the product. If it is ambiguous, say which one you assumed and lower `confidence` by 2 points. Never mix the rules of both products.
+- Consult the help center **only when a conclusion depends on a product rule or terminology** — never crawl it. Maximum **5 articles per run**, shared by all agents. Index: https://help.ila.cegid.com/llms.txt (Primavera under `/primavera/docs/`, PHC under `/phc/docs/`; append `.md` to an article URL to read it as text).
+- Use what you learn to adjust the output: correct screen/document names, product-specific scenarios (test cases, risks), and cite the article when a finding relies on it.
+- If the help cannot be reached or does not cover the rule, continue and label the point **"assumed domain rule"**.
+- Skip this block entirely when the artifact is not a Cegid ERP, or when it is irrelevant to the agent's analysis (e.g. TLS headers, load profiles).
 
 The orchestration rules in STEPS 4 and 5 (finding limits, score, output format) override any per-agent output format.
 
