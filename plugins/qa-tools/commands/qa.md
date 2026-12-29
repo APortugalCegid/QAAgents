@@ -5,7 +5,7 @@ argument-hint: [default | all | ? | functional,business,security,wcag,usability,
 
 # QualityCheck — Specialized Testing System
 
-Agents: `functional` · `business` · `security` · `wcag` · `usability` · `exploratory` · `ux` · `performance` · `load` · `concurrency` · `automation` · `privacy` · `risk` · `api` · `sql` · `testcases` — Pass IDs as arguments (`default` = `functional`, `business`, `security`; no argument = show a menu). Flags: `,chat` · `,html`
+Agents: `functional` · `business` · `security` · `wcag` · `usability` · `exploratory` · `ux` · `performance` · `load` · `concurrency` · `automation` · `privacy` · `risk` · `api` · `sql` · `testcases` — Pass IDs as arguments (`default` = the list defined under STEP 1; no argument = show a menu). Flags: `,chat` · `,html`
 
 ## Received argument
 `$ARGUMENTS`
@@ -18,7 +18,7 @@ Parse `$ARGUMENTS` **before** reading any file:
 
 - **`?`**: print the reference table below and stop — do not proceed further.
 - **Empty** (no agent given, only flags or nothing): show the **selection menu** described below, wait for the answer, then continue with the chosen agents
-- **`default`**: run these agents — `functional`, `business`, `security`
+- **`default`**: run these agents — `functional`, `business`, `risk`
 - **Agent ID** (e.g. `security`): run only that agent
 - **Multiple IDs** (e.g. `security,wcag`): run those agents
 - **`all`**: run all 16 agents
@@ -30,7 +30,7 @@ Parse `$ARGUMENTS` **before** reading any file:
 
 Do **not** analyse anything yet. Ask the user which agents to run, using the interactive question tool (`AskUserQuestion`) with **one multi-select question** and these four presets (the user may select several; "Other" lets them type agent ids, `all` or `?`):
 
-1. **Default** — `functional`, `business`, `security`
+1. **Default** — the agents of the `default` list defined above in STEP 1 (state them to the user in the option description)
 2. **ERP & business** — `business`, `functional`, `privacy`, `risk`
 3. **UI quality** — `usability`, `ux`, `wcag`, `exploratory`
 4. **Technical** — `performance`, `load`, `concurrency`, `api`, `sql`
@@ -61,7 +61,7 @@ If `$ARGUMENTS` is exactly `?`, respond with this table and stop:
 | sql           | Database Architect    | Query performance, SARGability, deadlocks, integrity |
 | testcases     | TestCase Architect    | Full test suites — default output: chat            |
 
-No args: selection menu · `default` = functional + business + security · chat output
+No args: selection menu · `default` = [replace this bracket with the agent ids of the `default` list in STEP 1] · chat output
 Flags: ,chat (default) · ,html (write file to %USERPROFILE%\qa-tools\reports\)
 Examples: /qa · /qa default · /qa security,wcag · /qa testcases · /qa all,html · /qa sql
 ```

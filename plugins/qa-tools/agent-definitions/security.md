@@ -1,7 +1,7 @@
 ---
 name: Security
 id: security
-enabled: true
+enabled: false
 persona_name: AppSec Engineer
 persona_initials: AS
 persona_color: "#f87171"

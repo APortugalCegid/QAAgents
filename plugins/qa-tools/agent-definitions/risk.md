@@ -1,7 +1,7 @@
 ---
 name: Risk
 id: risk
-enabled: false
+enabled: true
 persona_name: Risk Manager
 persona_initials: RM
 persona_color: "#f97316"
