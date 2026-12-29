@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qa-tools — Manual de instalação e primeira utilização</title>
+<style>
+  :root{--blue:#003C8F;--orange:#F07800;--ink:#1d2433;--muted:#5b6578;--line:#dde2ec;--bg:#f6f8fc;--card:#fff;
+        --ok:#1f9d55;--bad:#d64545;--warn:#c98a00;--code:#0f172a}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:var(--blue);color:#fff;padding:36px 24px}
+  header .in,main{max-width:980px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.85}
+  nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+  nav .in{max-width:980px;margin:0 auto;display:flex;gap:4px;overflow:auto;padding:0 12px}
+  nav a{padding:12px 12px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent}
+  nav a:hover{color:var(--blue);border-color:var(--orange)}
+  main{padding:8px 24px 64px}
+  section{margin-top:40px}
+  h2{font-size:22px;color:var(--blue);border-bottom:2px solid var(--orange);padding-bottom:6px;display:flex;gap:10px;align-items:center}
+  h2 .n{background:var(--orange);color:#fff;border-radius:50%;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+  h3{margin:22px 0 6px;font-size:17px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+  .note{border-left:4px solid var(--blue);background:#eef3fb;padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+  .warn{border-left-color:var(--warn);background:#fff8e6}
+  .tag{font-size:12px;background:#e6ecf7;color:var(--blue);padding:2px 8px;border-radius:99px;margin-left:6px}
+  table{border-collapse:collapse;width:100%;margin:12px 0;background:#fff;font-size:15px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f9}
+  code{background:#eef1f6;padding:1px 6px;border-radius:4px;font:13.5px Consolas,monospace}
+  .term{background:var(--code);color:#e2e8f0;border-radius:8px;padding:14px 16px;font:13.5px/1.55 Consolas,monospace;overflow:auto;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .term .p{color:#7dd3fc}.term .g{color:#4ade80}.term .y{color:#facc15}.term .r{color:#f87171}.term .d{color:#94a3b8}
+  .cap{font-size:13px;color:var(--muted);margin:-4px 0 12px;font-style:italic}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .step{flex:1 1 130px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:8px;padding:10px;font-size:13.5px}
+  .step b{display:block;color:var(--blue);margin-bottom:2px}
+  .win{background:#fff;border:1px solid #c8d0e0;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(20,40,90,.08);margin:12px 0}
+  .win .bar{background:#e8edf6;padding:7px 12px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+  .dot{width:10px;height:10px;border-radius:50%;background:#c3cadb;display:inline-block}
+  .win .body{padding:14px 16px}
+  .cards{display:flex;gap:10px;flex-wrap:wrap}
+  .kpi{flex:1 1 110px;border-radius:8px;padding:10px 12px;color:#fff;text-align:center}
+  .kpi b{display:block;font-size:26px;line-height:1.1}
+  .k-ok{background:var(--ok)}.k-bad{background:var(--bad)}.k-blk{background:var(--warn)}.k-tot{background:var(--blue)}
+  .badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;color:#fff}
+  .b-ok{background:var(--ok)}.b-bad{background:var(--bad)}.b-blk{background:var(--warn)}
+  .sev{font-size:12px;padding:1px 8px;border-radius:4px;font-weight:600}
+  .s-high{background:#ffe2c7;color:#9a4a00}.s-med{background:#fdf1b8;color:#7a6200}.s-low{background:#dbe9ff;color:#1d4a9a}
+  .score{font-size:30px;font-weight:700;color:var(--blue)}
+  svg text{font-family:"Segoe UI",system-ui,sans-serif}
+  .copy{font:12px "Segoe UI",system-ui,sans-serif;margin-left:10px;padding:1px 9px;border:1px solid #475569;border-radius:5px;background:#1e293b;color:#cbd5e1;cursor:pointer;vertical-align:baseline;white-space:nowrap}
+  .copy:hover{background:#334155;color:#fff}.copy.done{background:var(--ok);border-color:var(--ok);color:#fff}
+  code.cp+.copy{background:#fff;border-color:#c8d0e0;color:var(--blue);margin-left:6px;padding:0 7px}
+  code.cp+.copy:hover{background:#eef3fb}code.cp+.copy.done{background:var(--ok);border-color:var(--ok);color:#fff}
+  @media print{.copy{display:none}}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:24px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>qa-tools — Manual de instalação e primeira utilização</h1>
+  <p>Agentes <code style="background:#ffffff22;color:#fff">/qa</code> e <code style="background:#ffffff22;color:#fff">/uivalidate</code> para Claude Code · cerca de 15 minutos até à primeira utilização</p>
+</div></header>
+
+<nav><div class="in">
+  <a href="#visao">Visão geral</a><a href="#antes">1 · Antes de começar</a><a href="#instalar">2 · Instalar</a>
+  <a href="#preparar">3 · Preparar</a><a href="#chrome">4 · Chrome QA</a><a href="#qa">5 · /qa</a>
+  <a href="#uivalidate">6 · /uivalidate</a><a href="#exemplo">7 · Exemplo</a><a href="#playwright">8 · Playwright MCP</a><a href="#regras">9 · Regras</a>
+  <a href="#problemas">10 · Problemas</a>
+</div></nav>
+
+<main>
+
+<section id="visao">
+<h2>Visão geral</h2>
+<p>O plugin <b>qa-tools</b> junta dois comandos ao Claude Code. O <code>/qa</code> analisa um artefacto com agentes especializados. O <code>/uivalidate</code> executa uma checklist num formulário, através de um Chrome dedicado ao QA.</p>
+
+<svg viewBox="0 0 920 330" width="100%" role="img" aria-label="Arquitetura: Tester, Claude Code com plugin, Playwright MCP, Chrome QA debug com separadores ADO e Aplicação, pasta de dados">
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#5b6578"/></marker></defs>
+  <rect x="10" y="110" width="130" height="90" rx="10" fill="#fff" stroke="#c8d0e0"/>
+  <text x="75" y="148" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2433">Tester</text>
+  <text x="75" y="170" text-anchor="middle" font-size="12" fill="#5b6578">escreve /qa ou</text>
+  <text x="75" y="186" text-anchor="middle" font-size="12" fill="#5b6578">/uivalidate</text>
+
+  <rect x="190" y="40" width="230" height="250" rx="12" fill="#eef3fb" stroke="#003C8F" stroke-width="2"/>
+  <text x="305" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="#003C8F">Claude Code</text>
+  <text x="305" y="86" text-anchor="middle" font-size="12" fill="#5b6578">plugin qa-tools</text>
+  <rect x="210" y="102" width="190" height="52" rx="8" fill="#fff" stroke="#c8d0e0"/>
+  <text x="305" y="124" text-anchor="middle" font-size="13" font-weight="600">/qa</text>
+  <text x="305" y="142" text-anchor="middle" font-size="11.5" fill="#5b6578">lê 1 ficheiro por agente (17)</text>
+  <rect x="210" y="166" width="190" height="52" rx="8" fill="#fff" stroke="#c8d0e0"/>
+  <text x="305" y="188" text-anchor="middle" font-size="13" font-weight="600">/uivalidate</text>
+  <text x="305" y="206" text-anchor="middle" font-size="11.5" fill="#5b6578">scripts: ADO · Excel · TXT · PDF</text>
+  <rect x="210" y="230" width="190" height="44" rx="8" fill="#fff" stroke="#F07800" stroke-width="1.5"/>
+  <text x="305" y="249" text-anchor="middle" font-size="13" font-weight="600">Playwright MCP</text>
+  <text x="305" y="265" text-anchor="middle" font-size="11.5" fill="#5b6578">arranca com npx (automático)</text>
+
+  <rect x="500" y="40" width="250" height="250" rx="12" fill="#fff" stroke="#c8d0e0" stroke-width="2"/>
+  <text x="625" y="68" text-anchor="middle" font-size="15" font-weight="700">Chrome QA (debug)</text>
+  <text x="625" y="86" text-anchor="middle" font-size="12" fill="#5b6578">perfil próprio · porta 9222</text>
+  <rect x="520" y="104" width="210" height="62" rx="8" fill="#eef2f9" stroke="#c8d0e0"/>
+  <text x="625" y="130" text-anchor="middle" font-size="13" font-weight="600">Tab Azure DevOps</text>
+  <text x="625" y="148" text-anchor="middle" font-size="11.5" fill="#5b6578">origem dos casos de teste</text>
+  <rect x="520" y="182" width="210" height="62" rx="8" fill="#eef2f9" stroke="#c8d0e0"/>
+  <text x="625" y="208" text-anchor="middle" font-size="13" font-weight="600">Tab Aplicação</text>
+  <text x="625" y="226" text-anchor="middle" font-size="11.5" fill="#5b6578">formulário a validar</text>
+
+  <rect x="790" y="110" width="120" height="100" rx="10" fill="#fff8e6" stroke="#c98a00"/>
+  <text x="850" y="140" text-anchor="middle" font-size="13" font-weight="600">%USERPROFILE%</text>
+  <text x="850" y="158" text-anchor="middle" font-size="13" font-weight="600">\qa-tools</text>
+  <text x="850" y="180" text-anchor="middle" font-size="11.5" fill="#5b6578">runs · reports</text>
+  <text x="850" y="196" text-anchor="middle" font-size="11.5" fill="#5b6578">chrome-profile</text>
+
+  <line x1="140" y1="155" x2="188" y2="155" stroke="#5b6578" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="420" y1="252" x2="498" y2="200" stroke="#F07800" stroke-width="2" marker-end="url(#a)"/>
+  <text x="440" y="214" font-size="11" fill="#F07800" transform="rotate(-24 440 214)">CDP :9222</text>
+  <line x1="750" y1="160" x2="788" y2="160" stroke="#5b6578" stroke-width="2" marker-end="url(#a)"/>
+</svg>
+<p class="cap">Figura 1 — O Claude Code comanda o Chrome QA através do Playwright MCP. As tuas credenciais ficam no perfil do Chrome e nunca passam pelo agente.</p>
+</section>
+
+<section id="antes">
+<h2><span class="n">1</span>Antes de começar</h2>
+<table>
+<tr><th>Preciso de</th><th>Como verificar</th><th>Se faltar</th></tr>
+<tr><td>Claude Code com sessão iniciada</td><td><code class="cp">claude --version</code> no PowerShell mostra uma versão</td><td>Pedir ao gestor de qualidade</td></tr>
+<tr><td>Node.js 18 ou superior (LTS)</td><td><code class="cp">node --version</code> no PowerShell</td><td>O script do ponto 3 oferece instalá-lo (com o winget); ou instalar em nodejs.org</td></tr>
+<tr><td>Google Chrome</td><td>Está instalado</td><td>Instalar</td></tr>
+<tr><td>Acesso ao Azure DevOps</td><td>Abres o teu plano de testes no browser</td><td>Pedir acesso</td></tr>
+<tr><td>Acesso à internet (npm e GitHub)</td><td>Abres github.com e npmjs.com</td><td>Ver o ponto 10 (proxy / VPN)</td></tr>
+</table>
+</section>
+
+<section id="instalar">
+<h2><span class="n">2</span>Instalar o plugin</h2>
+<div class="note warn"><b>Atenção ao ecrã onde escreves.</b> Os comandos que começam por <code>/</code> (como <code>/plugin</code>, <code>/qa</code>) escrevem-se <b>dentro do Claude Code</b>, na caixa de mensagem, e <u>não</u> no PowerShell. No PowerShell dão o erro <i>"The term '/plugin' is not recognized"</i>.</div>
+<p><b>Como abrir o Claude Code:</b> abre o PowerShell e escreve o comando abaixo. Quando aparecer a caixa de mensagem do Claude Code, já estás lá dentro.</p>
+<div class="term"><span class="p">PS&gt;</span> <span class="c">claude</span></div>
+<p>Depois, no Claude Code, escreve os dois comandos, um de cada vez:</p>
+<div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Claude Code</div>
+<div class="term"><span class="p">&gt;</span> <span class="c">/plugin marketplace add APortugalCegid/QAAgents</span>
+<span class="g">✓ Marketplace "qa-tools-marketplace" adicionado</span>
+
+<span class="p">&gt;</span> <span class="c">/plugin install qa-tools@qa-tools-marketplace</span>
+<span class="g">✓ Plugin "qa-tools" instalado</span></div></div>
+<p class="cap">Ilustração do comportamento esperado — o texto exato pode variar com a versão do Claude Code.</p>
+<p><b>Alternativa pelo PowerShell</b> (sem abrir o Claude Code): os mesmos passos existem como comandos do <code>claude</code>. Confirma com <code>claude plugin --help</code> que a tua versão os suporta.</p>
+<div class="term"><span class="p">PS&gt;</span> <span class="c">claude plugin marketplace add APortugalCegid/QAAgents</span>
+<span class="p">PS&gt;</span> <span class="c">claude plugin install qa-tools@qa-tools-marketplace</span></div>
+<p>Reinicia o Claude Code (fecha e volta a abrir). Para confirmar, escreve <code class="cp">/qa ?</code>: deve aparecer a tabela dos 17 agentes.</p>
+<div class="note">Se o comando aparecer como <code>/qa-tools:qa</code>, usa esse nome em todos os exemplos deste manual.</div>
+</section>
+
+<section id="preparar">
+<h2><span class="n">3</span>Preparar a máquina <span class="tag">uma só vez</span></h2>
+<p>Este passo instala as dependências dos scripts e cria o atalho <b>Chrome QA (debug)</b> no ambiente de trabalho.</p>
+<p><b>3.1</b> Abre o PowerShell e localiza o script:</p>
+<div class="term"><span class="p">PS&gt;</span> <span class="c">Get-ChildItem "$env:USERPROFILE\.claude\plugins" -Recurse -Filter setup-qa.ps1 | Select-Object -ExpandProperty FullName</span></div>
+<p><b>3.2</b> Corre-o, substituindo pelo caminho que apareceu:</p>
+<div class="term"><span class="p">PS&gt;</span> <span class="c">powershell -ExecutionPolicy Bypass -File "&lt;caminho-que-apareceu&gt;"</span>
+
+<span class="d">[1/4] Pré-requisitos</span>
+  <span class="g">OK</span>     Node.js v20.11.0
+  <span class="g">OK</span>     Chrome: C:\Program Files\Google\Chrome\Application\chrome.exe
+<span class="d">[2/4] Pasta de dados</span>
+  <span class="g">OK</span>     C:\Users\o.teu.nome\qa-tools
+<span class="d">[3/4] Dependências dos scripts</span>
+  <span class="g">OK</span>     xlsx e pdf-parse instalados
+<span class="d">[4/4] Atalho 'Chrome QA (debug)'</span>
+  <span class="g">OK</span>     ...\Desktop\Chrome QA (debug).lnk
+
+Concluído.</div>
+<p class="cap">Ilustração do resultado esperado. O script pode ser corrido novamente sem problemas.</p>
+<div class="note"><b>Se o Node.js não estiver instalado</b>, o script pergunta se o queres instalar com o <code>winget</code> (pode pedir permissões de administrador): responde <b>S</b>. Se o <code>winget</code> não existir, instala o Node.js LTS em nodejs.org, fecha e volta a abrir o PowerShell e corre o script outra vez.</div>
+</section>
+
+<section id="chrome">
+<h2><span class="n">4</span>Iniciar sessão no Chrome QA <span class="tag">uma só vez</span></h2>
+<p>O <code>/uivalidate</code> usa um Chrome separado do teu Chrome normal, com perfil próprio.</p>
+<div class="steps">
+  <div class="step"><b>1</b>Abrir o atalho <i>Chrome QA (debug)</i> do ambiente de trabalho</div>
+  <div class="step"><b>2</b>Nessa janela, abrir <code>dev.azure.com</code></div>
+  <div class="step"><b>3</b>Iniciar sessão (fica guardada no perfil)</div>
+  <div class="step"><b>4</b>Deixar a janela aberta ao usar o /uivalidate</div>
+</div>
+<div class="note">Reconheces o Chrome QA porque não tem as tuas extensões nem favoritos: é um perfil novo.</div>
+</section>
+
+<section id="qa">
+<h2><span class="n">5</span>Primeira utilização do /qa</h2>
+<p>O <code>/qa</code> analisa <b>um artefacto</b>: a página aberta no browser, o ficheiro aberto no editor, ou um URL/caminho passado no comando.</p>
+<table>
+<tr><th>O que escreves</th><th>O que acontece</th></tr>
+<tr><td><code class="cp">/qa ?</code></td><td>Mostra a tabela dos agentes</td></tr>
+<tr><td><code>/qa</code></td><td>Agentes por omissão: functional, security, wcag</td></tr>
+<tr><td><code class="cp">/qa security,wcag</code></td><td>Só os agentes indicados</td></tr>
+<tr><td><code class="cp">/qa testcases</code></td><td>Gera casos de teste estruturados</td></tr>
+<tr><td><code class="cp">/qa all</code></td><td>Os 17 agentes (demora mais)</td></tr>
+<tr><td><code class="cp">/qa wcag,html</code></td><td>Grava um relatório HTML em <code>%USERPROFILE%\qa-tools\reports\</code></td></tr>
+</table>
+
+<h3>Como se comporta</h3>
+<div class="steps">
+  <div class="step"><b>1 · Interpretar</b>Lê o argumento (agentes e flags)</div>
+  <div class="step"><b>2 · Identificar</b>Escolhe o artefacto (página, ficheiro, seleção)</div>
+  <div class="step"><b>3 · Carregar</b>Lê só os ficheiros dos agentes pedidos</div>
+  <div class="step"><b>4 · Analisar</b>Até 5 problemas por agente + pontuação</div>
+  <div class="step"><b>5 · Responder</b>No chat, ou em HTML com a flag</div>
+</div>
+
+<div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Exemplo ilustrativo de resposta de <code class="cp">/qa wcag</code></div>
+<div class="body">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>WCAG — Accessibility Specialist</b><span class="score">72/100</span></div>
+  <table>
+    <tr><th>#</th><th>Título</th><th>Severidade</th><th>Critério</th><th>Confiança</th></tr>
+    <tr><td>1</td><td>Campos sem etiqueta associada</td><td><span class="sev s-high">high</span></td><td>SC 1.3.1</td><td>9/10</td></tr>
+    <tr><td>2</td><td>Erro sem identificar o campo</td><td><span class="sev s-med">medium</span></td><td>SC 3.3.1</td><td>8/10</td></tr>
+    <tr><td>3</td><td>Foco não visível nos botões</td><td><span class="sev s-low">low</span></td><td>SC 2.4.7</td><td>7/10</td></tr>
+  </table>
+  <p style="margin:6px 0 0"><b>[#1] Campos sem etiqueta associada</b> <span class="sev s-high">high</span><br>
+  <small><b>Porquê:</b> um utilizador com leitor de ecrã não sabe o que preencher.<br>
+  <b>Reprodução:</b> navegar com Tab até ao campo «NIF».<br>
+  <b>Correção:</b> associar <code>&lt;label for="nif"&gt;</code> ao input.</small></p>
+</div></div>
+<p class="cap">Exemplo inventado para ilustrar o formato. Os dados reais dependem do artefacto analisado.</p>
+</section>
+
+<section id="uivalidate">
+<h2><span class="n">6</span>Primeira utilização do /uivalidate</h2>
+<p><b>Antes de cada corrida:</b> Chrome QA aberto, sessão no ADO feita e, noutra tab do mesmo Chrome, a aplicação aberta e autenticada.</p>
+<table>
+<tr><th>Origem dos casos de teste</th><th>Comando</th></tr>
+<tr><td>Plano do Azure DevOps</td><td><code class="cp">/uivalidate plan=1603424</code></td></tr>
+<tr><td>Só uma suite</td><td><code class="cp">/uivalidate plan=1603424 suite=Sales</code></td></tr>
+<tr><td>Excel</td><td><code class="cp">/uivalidate fonte=excel ficheiro=C:\temp\meus-tcs.xlsx</code></td></tr>
+<tr><td>Texto</td><td><code class="cp">/uivalidate fonte=txt ficheiro=C:\temp\checklist.txt</code></td></tr>
+<tr><td>PDF</td><td><code class="cp">/uivalidate fonte=pdf ficheiro=C:\temp\checklist.pdf</code></td></tr>
+<tr><td>Abrir primeiro um URL</td><td><code class="cp">/uivalidate fonte=txt ficheiro=C:\temp\checklist.txt url=http://127.0.0.1:5500</code></td></tr>
+</table>
+<p>Ajuda: <code class="cp">/uivalidate ?</code>. O formato do ficheiro de texto está em <code>scripts\sources\templates\</code> (<code>formato-guia.txt</code> e <code>exemplo.txt</code>).</p>
+
+<h3>Como se comporta</h3>
+<svg viewBox="0 0 920 150" width="100%" role="img" aria-label="Fluxo do uivalidate em 6 passos">
+  <defs><marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#5b6578"/></marker></defs>
+  <g font-size="12.5" text-anchor="middle">
+    <rect x="5" y="30" width="135" height="90" rx="8" fill="#fff" stroke="#003C8F" stroke-width="2"/><text x="72" y="55" font-weight="700" fill="#003C8F">0 · Verificar</text><text x="72" y="76" fill="#5b6578">pasta de dados</text><text x="72" y="92" fill="#5b6578">Chrome QA ativo</text><text x="72" y="108" fill="#5b6578">tab ADO autenticada</text>
+    <rect x="160" y="30" width="135" height="90" rx="8" fill="#fff" stroke="#003C8F" stroke-width="2"/><text x="227" y="55" font-weight="700" fill="#003C8F">1 · Preparar</text><text x="227" y="76" fill="#5b6578">cria a pasta da corrida</text><text x="227" y="92" fill="#5b6578">abre o URL (se dado)</text>
+    <rect x="315" y="30" width="135" height="90" rx="8" fill="#fff" stroke="#003C8F" stroke-width="2"/><text x="382" y="55" font-weight="700" fill="#003C8F">2 · Obter TCs</text><text x="382" y="76" fill="#5b6578">ADO, Excel, TXT</text><text x="382" y="92" fill="#5b6578">ou PDF</text>
+    <rect x="470" y="30" width="135" height="90" rx="8" fill="#fff" stroke="#F07800" stroke-width="2"/><text x="537" y="55" font-weight="700" fill="#F07800">3 · Executar</text><text x="537" y="76" fill="#5b6578">clica, preenche, verifica</text><text x="537" y="92" fill="#5b6578">captura de ecrã</text><text x="537" y="108" fill="#5b6578">por cada verificação</text>
+    <rect x="625" y="30" width="135" height="90" rx="8" fill="#fff" stroke="#003C8F" stroke-width="2"/><text x="692" y="55" font-weight="700" fill="#003C8F">4 · Classificar</text><text x="692" y="76" fill="#5b6578">Passed · Failed</text><text x="692" y="92" fill="#5b6578">Blocked</text>
+    <rect x="780" y="30" width="135" height="90" rx="8" fill="#fff" stroke="#003C8F" stroke-width="2"/><text x="847" y="55" font-weight="700" fill="#003C8F">5 · Relatório</text><text x="847" y="76" fill="#5b6578">results.json</text><text x="847" y="92" fill="#5b6578">relatorio.html</text>
+  </g>
+  <g stroke="#5b6578" stroke-width="2" marker-end="url(#b)"><line x1="140" y1="75" x2="158" y2="75"/><line x1="295" y1="75" x2="313" y2="75"/><line x1="450" y1="75" x2="468" y2="75"/><line x1="605" y1="75" x2="623" y2="75"/><line x1="760" y1="75" x2="778" y2="75"/></g>
+</svg>
+<p class="cap">Figura 2 — Se um pré-requisito falhar no passo 0, o agente pára logo e diz-te o que fazer.</p>
+
+<div class="grid2">
+<div>
+<h3>Ecrã durante a corrida (ilustrativo)</h3>
+<div class="term"><span class="d">Pré-requisitos ...</span> <span class="g">OK</span>
+<span class="d">Plano 1603424 · suite Sales · 12 casos</span>
+
+TC-1001 Criar cliente ........... <span class="g">Passed</span>  4.2s
+TC-1002 NIF inválido ............ <span class="g">Passed</span>  3.1s
+TC-1003 Gravar sem morada ....... <span class="r">Failed</span>  5.8s
+        <span class="d">step 4: esperado aviso, não apareceu</span>
+TC-1004 Cliente inativo ......... <span class="y">Blocked</span> 1.0s
+        <span class="d">sem dados no ambiente</span></div>
+</div>
+<div>
+<h3>Resultado final</h3>
+<div class="term"><span class="g">✓ Corrida concluída</span>
+  Passed : 9
+  Failed : 2   <span class="d">← TC-1003, TC-1009</span>
+  Blocked: 1
+  Relatório: ...\runs\run_20261229-1030\
+             relatorio.html</div>
+</div>
+</div>
+
+<h3>O relatório (ilustrativo)</h3>
+<div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> relatorio.html</div>
+<div class="body">
+  <div class="cards">
+    <div class="kpi k-ok"><b>9</b>Passed</div><div class="kpi k-bad"><b>2</b>Failed</div>
+    <div class="kpi k-blk"><b>1</b>Blocked</div><div class="kpi k-tot"><b>12</b>Total</div>
+  </div>
+  <table>
+    <tr><th>TC</th><th>Título</th><th>Resultado</th><th>Duração</th><th>Evidência</th></tr>
+    <tr><td>1001</td><td>Criar cliente</td><td><span class="badge b-ok">Passed</span></td><td>4.2 s</td><td>TC-1001_step3.png</td></tr>
+    <tr><td>1003</td><td>Gravar sem morada</td><td><span class="badge b-bad">Failed</span></td><td>5.8 s</td><td>TC-1003_step4.png</td></tr>
+    <tr><td>1004</td><td>Cliente inativo</td><td><span class="badge b-blk">Blocked</span></td><td>1.0 s</td><td>—</td></tr>
+  </table>
+</div></div>
+
+<h3>Onde ficam os ficheiros</h3>
+<div class="term">%USERPROFILE%\qa-tools\
+├─ runs\run_20261229-1030\
+│   ├─ plan.json · results.json · relatorio.html
+│   └─ TC-1003_step4.png  <span class="d">(capturas de ecrã)</span>
+├─ reports\      <span class="d">(/qa ...,html)</span>
+└─ chrome-profile\  <span class="d">(sessões do Chrome QA)</span></div>
+
+<table>
+<tr><th>Resultado</th><th>Significado</th></tr>
+<tr><td><span class="badge b-ok">Passed</span></td><td>Todos os passos correram como esperado</td></tr>
+<tr><td><span class="badge b-bad">Failed</span></td><td>Um passo falhou (o relatório diz qual e porquê)</td></tr>
+<tr><td><span class="badge b-blk">Blocked</span></td><td>Não foi possível executar (sem dados, ação não aplicável, ambiente)</td></tr>
+</table>
+</section>
+
+<section id="exemplo">
+<h2><span class="n">7</span>Exemplo combinado: gerar casos de teste e executá-los</h2>
+<p><b>Cenário:</b> tens aberta no browser a janela «Criar cliente» da aplicação. Queres que o <code>/qa</code> gere os casos de teste a partir dessa janela e que o <code>/uivalidate</code> os execute a seguir.</p>
+
+<svg viewBox="0 0 920 150" width="100%" role="img" aria-label="Fluxo combinado: /qa testcases, escolher casos, gravar em TXT, /uivalidate">
+  <defs><marker id="c" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#5b6578"/></marker></defs>
+  <g font-size="12.5" text-anchor="middle">
+    <rect x="5" y="25" width="200" height="100" rx="8" fill="#fff" stroke="#003C8F" stroke-width="2"/><text x="105" y="50" font-weight="700" fill="#003C8F">1 · /qa testcases</text><text x="105" y="72" fill="#5b6578">lê a janela aberta</text><text x="105" y="88" fill="#5b6578">e gera os casos de teste</text><text x="105" y="108" fill="#5b6578">(no chat)</text>
+    <rect x="240" y="25" width="200" height="100" rx="8" fill="#fff" stroke="#003C8F" stroke-width="2"/><text x="340" y="50" font-weight="700" fill="#003C8F">2 · Tu escolhes</text><text x="340" y="72" fill="#5b6578">revês a tabela e o bloco</text><text x="340" y="88" fill="#5b6578">«Ready to execute?»</text><text x="340" y="108" fill="#5b6578">e decides que casos correr</text>
+    <rect x="475" y="25" width="200" height="100" rx="8" fill="#fff" stroke="#F07800" stroke-width="2"/><text x="575" y="50" font-weight="700" fill="#F07800">3 · Passar os casos</text><text x="575" y="72" fill="#5b6578">A: direto do chat (atalho)</text><text x="575" y="88" fill="#5b6578">B: gravados em TXT</text><text x="575" y="108" fill="#5b6578">(repetível)</text>
+    <rect x="710" y="25" width="200" height="100" rx="8" fill="#fff" stroke="#003C8F" stroke-width="2"/><text x="810" y="50" font-weight="700" fill="#003C8F">4 · /uivalidate</text><text x="810" y="72" fill="#5b6578">executa os casos escolhidos</text><text x="810" y="88" fill="#5b6578">na mesma janela e gera</text><text x="810" y="108" fill="#5b6578">o relatório</text>
+  </g>
+  <g stroke="#5b6578" stroke-width="2" marker-end="url(#c)"><line x1="205" y1="75" x2="238" y2="75"/><line x1="440" y1="75" x2="473" y2="75"/><line x1="675" y1="75" x2="708" y2="75"/></g>
+</svg>
+<p class="cap">Figura 3 — Os casos podem seguir direto do chat (A) ou por um TXT gravado (B). O <code>/qa</code> não grava o ficheiro por si.</p>
+
+<h3>Passo 1 — Gerar os casos de teste</h3>
+<p>Com a janela «Criar cliente» aberta e visível no browser que estás a usar com o Claude Code:</p>
+<div class="term"><span class="p">&gt;</span> <span class="c">/qa testcases</span></div>
+
+<div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Exemplo ilustrativo da resposta (abreviada)</div>
+<div class="body">
+  <b>Suite TC-001 | Criar cliente</b>
+  <table>
+    <tr><th>ID</th><th>Título</th><th>Prioridade</th><th>Passos</th><th>Resultado esperado</th></tr>
+    <tr><td style="white-space:nowrap">TC-001-01</td><td>Criar cliente com dados válidos</td><td><span class="sev s-high">Critical</span></td><td>1. Abrir «Criar cliente»<br>2. Preencher nome, NIF e morada válidos<br>3. Clicar Guardar</td><td>Cliente gravado com código atribuído</td></tr>
+    <tr><td style="white-space:nowrap">TC-001-02</td><td>NIF com dígito de controlo inválido</td><td><span class="sev s-med">High</span></td><td>1. Abrir «Criar cliente»<br>2. Preencher NIF 123456789<br>3. Clicar Guardar</td><td>Erro no campo NIF; cliente não gravado</td></tr>
+    <tr><td style="white-space:nowrap">TC-001-03</td><td>Gravar sem nome</td><td><span class="sev s-med">High</span></td><td>1. Abrir «Criar cliente»<br>2. Deixar o nome vazio<br>3. Clicar Guardar</td><td>Mensagem «Nome obrigatório»</td></tr>
+  </table>
+  <b>▶ Ready to execute?</b>
+  <ul style="margin:6px 0 0 18px;padding:0"><li><b>TC-001-01</b> — Criar cliente com dados válidos <i>(Critical)</i></li><li><b>TC-001-02</b> — NIF com dígito de controlo inválido <i>(High)</i></li><li><b>TC-001-03</b> — Gravar sem nome <i>(High)</i></li></ul>
+</div></div>
+<p class="cap">Os casos, IDs e textos deste exemplo são inventados para ilustrar o formato. O <code>/qa testcases</code> propõe 3 a 5 casos Critical/High no bloco final.</p>
+
+<h3>Passo 2 — Rever e escolher</h3>
+<p><b>Lê os casos antes de os executar.</b> Os passos são gerados a partir do que o agente vê na janela: confirma que os dados de teste (por exemplo o NIF) fazem sentido no teu ambiente e remove o que não se aplica.</p>
+
+<h3>Passo 3 — Passar os casos ao /uivalidate</h3>
+<p>Há dois caminhos. Escolhe o que se ajusta ao teu caso:</p>
+<table>
+<tr><th></th><th>A · Direto do chat (atalho)</th><th>B · Gravar em TXT</th></tr>
+<tr><td>Passos</td><td>1</td><td>2 (gravar e executar)</td></tr>
+<tr><td>Previsto no comando</td><td>Não: o agente interpreta os casos que estão na conversa</td><td>Sim: <code>fonte=txt</code></td></tr>
+<tr><td>Repetir noutro dia ou partilhar</td><td>Não: os casos ficam só na conversa</td><td>Sim: o ficheiro é reutilizável</td></tr>
+<tr><td>Risco</td><td>O agente pode interpretar mal passos ambíguos</td><td>Formato fixo, mais previsível</td></tr>
+</table>
+
+<h3>Opção A — Executar direto do chat</h3>
+<p>Com os casos ainda visíveis na conversa e a janela aberta, indica quais executar:</p>
+<div class="term"><span class="p">&gt;</span> <span class="c">/uivalidate executa os casos TC-001-01, TC-001-02 e TC-001-03 gerados acima, na janela aberta</span></div>
+<p>O resultado e o relatório são iguais aos da opção B (ver o passo 4). Não fica nenhum ficheiro de casos para reutilizar.</p>
+
+<h3>Opção B — Gravar em TXT e executar</h3>
+<p>Pede em linguagem natural. O formato <i>TC / Step / Expected</i> é o descrito em <code>scripts\sources\templates\formato-guia.txt</code>:</p>
+<div class="term"><span class="p">&gt;</span> <span class="c">Grava os casos TC-001-01, TC-001-02 e TC-001-03 em C:\temp\cliente.txt, no formato TC / Step / Expected do guia formato-guia.txt</span></div>
+
+<p>O ficheiro gravado fica assim (exemplo):</p>
+<div class="term"><span class="d">C:\temp\cliente.txt</span>
+TC 001: Criar cliente com dados válidos
+Step 1: Abrir a janela «Criar cliente»
+Expected: Formulário apresentado com os campos Nome, NIF e Morada
+Step 2: Preencher nome, NIF e morada válidos
+Expected: Campos preenchidos sem erros de validação
+Step 3: Clicar em Guardar
+Expected: Cliente gravado com código atribuído
+
+TC 002: NIF com dígito de controlo inválido
+Step 1: Abrir a janela «Criar cliente»
+Expected: Formulário apresentado
+Step 2: Preencher o NIF 123456789 e clicar em Guardar
+Expected: Erro no campo NIF; cliente não gravado</div>
+
+<h3>Passo 4 — Resultado da execução</h3>
+<p>Na opção B executas o ficheiro gravado. A janela continua aberta, por isso não é preciso o parâmetro <code>url</code>:</p>
+<div class="term"><span class="p">&gt;</span> <span class="c">/uivalidate fonte=txt ficheiro=C:\temp\cliente.txt</span>
+
+<span class="d">Pré-requisitos ...</span> <span class="g">OK</span>
+<span class="d">cliente.txt · 3 casos</span>
+
+TC-001 Criar cliente com dados válidos ... <span class="g">Passed</span>  6.4s
+TC-002 NIF com dígito de controlo inválido <span class="g">Passed</span>  4.0s
+TC-003 Gravar sem nome ................... <span class="r">Failed</span>  3.7s
+        <span class="d">step 3: esperado «Nome obrigatório», não apareceu</span>
+
+<span class="g">✓ Corrida concluída</span>  Passed: 2 · Failed: 1 · Blocked: 0
+  Relatório: ...\runs\run_20261229-1100\relatorio.html</div>
+<p class="cap">Resultado ilustrativo. O relatório tem o mesmo formato mostrado na secção 6.</p>
+
+<div class="note warn"><b>Notas</b>
+<ul style="margin:6px 0 0 18px;padding:0">
+<li>Usa a <b>mesma janela e o mesmo browser</b> nos dois comandos (Chrome QA com Playwright, ou o Chrome com a extensão Claude).</li>
+<li>Na opção A, o agente interpreta os casos da conversa: confirma no relatório que executou exatamente os casos que indicaste. Na opção B, a gravação é um pedido normal e depende de o agente seguir o formato: confirma o ficheiro antes de executar.</li>
+<li>Em alternativa ao TXT, podes pedir a gravação em Excel (<code>fonte=excel</code>), com as colunas descritas no guia de formatos.</li>
+<li>A decisão de qualidade é tua: revê sempre os Failed e os Blocked do relatório.</li>
+</ul></div>
+</section>
+
+<section id="playwright">
+<h2><span class="n">8</span>Playwright MCP</h2>
+<p>É o componente que permite ao Claude Code <b>controlar o Chrome</b> (clicar, preencher, tirar capturas). <b>Não tens de o instalar nem configurar</b>: o plugin já traz a configuração e o Claude Code arranca-o quando precisa.</p>
+
+<div class="grid2">
+<div class="card"><b>O que acontece por trás</b>
+<ol style="margin:8px 0 0 18px;padding:0">
+<li>O plugin declara o servidor <code>playwright</code> (<code>.mcp.json</code>).</li>
+<li>O Claude Code arranca-o com <code>npx @playwright/mcp@0.0.78</code>.</li>
+<li>Na primeira vez, o <code>npx</code> descarrega o pacote (alguns segundos).</li>
+<li>O servidor liga-se ao Chrome QA pela porta <b>9222</b>.</li>
+</ol></div>
+<div class="card"><b>O que <u>não</u> acontece</b>
+<ul style="margin:8px 0 0 18px;padding:0">
+<li>Não instala nem descarrega outro browser: usa o teu Chrome QA.</li>
+<li>Não vê as tuas passwords: as sessões ficam no perfil do Chrome.</li>
+<li>Não precisa de comandos de instalação da tua parte.</li>
+</ul></div>
+</div>
+
+<div class="note warn"><b>Ordem importa.</b> Abre o <b>Chrome QA (debug)</b> <u>antes</u> de usar o <code>/uivalidate</code>. Se o Chrome não estiver a escutar na porta 9222, o Playwright MCP não consegue ligar-se e o agente pára logo no passo 0.</div>
+
+<h3>Como confirmar que está a funcionar</h3>
+<table>
+<tr><th>Verificação</th><th>Como</th><th>Esperado</th></tr>
+<tr><td>Chrome QA a escutar</td><td>Abrir <code class="cp">http://localhost:9222/json/version</code> no browser</td><td>Aparece um texto JSON com a versão do Chrome</td></tr>
+<tr><td>Servidor MCP carregado</td><td>No Claude Code, escrever <code class="cp">/mcp</code></td><td>Servidor <code>playwright</code> do plugin <code>qa-tools</code> listado como ligado</td></tr>
+<tr><td>Node/npx disponível</td><td><code class="cp">npx --version</code> no PowerShell</td><td>Um número de versão</td></tr>
+</table>
+
+<div class="note">Na primeira utilização o Claude Code pode pedir <b>aprovação</b> para o servidor MCP do plugin e para cada ferramenta de browser. Aprova o servidor <code>playwright</code> do <code>qa-tools</code>. Se já tiveres outro Playwright MCP instalado, podem aparecer dois conjuntos de ferramentas de browser; o que conta é o que está ligado à porta 9222.</div>
+
+<h3>Alternativa: usar o Chrome com a extensão Claude</h3>
+<p>Em vez do Chrome QA (debug), podes usar o teu Chrome normal com a extensão <b>Claude in Chrome</b> ligada ao Claude Code.</p>
+<div class="grid2">
+<div class="card"><b>Chrome QA (debug) + Playwright MCP</b>
+<ul style="margin:8px 0 0 18px;padding:0">
+<li>Perfil próprio, só para QA</li>
+<li>Precisa do atalho e da porta 9222</li>
+<li>Comportamento previsto no comando</li>
+</ul></div>
+<div class="card"><b>Chrome normal + extensão Claude</b>
+<ul style="margin:8px 0 0 18px;padding:0">
+<li>Usa as sessões que já tens (ADO e aplicação)</li>
+<li>Sem atalho nem porta 9222</li>
+<li>Tens de o indicar no pedido</li>
+</ul></div>
+</div>
+<p>Abre o ADO e a aplicação em tabs desse Chrome e indica no pedido que o agente deve usar a extensão:</p>
+<div class="term"><span class="p">&gt;</span> <span class="c">/uivalidate plan=1603424 — usa o Chrome com a extensão Claude</span></div>
+<p>Sem esta indicação, a verificação de pré-requisitos do passo 0 procura o Chrome QA e pára. O agente usa as ferramentas equivalentes da extensão (clicar, preencher, capturas de ecrã, JavaScript na tab do ADO).</p>
+<div class="note warn">O comando está escrito para o Playwright MCP. O uso com a extensão <b>não está formalizado no comando</b>: depende de o agente adaptar os passos. Confirma no fim que as capturas de ecrã ficaram guardadas na pasta da corrida (<code>%USERPROFILE%\qa-tools\runs\...</code>).</div>
+</section>
+
+<section id="regras">
+<h2><span class="n">9</span>Regras importantes</h2>
+<ul>
+<li>O <code>/uivalidate</code> <b>nunca publica resultados no Azure DevOps</b> sem a tua confirmação explícita.</li>
+<li>O agente produz evidência. <b>A decisão de qualidade é tua</b>: revê sempre os Failed e os Blocked.</li>
+<li>Não partilhes capturas de ecrã ou relatórios com dados reais de clientes fora da equipa.</li>
+<li>O plugin é público: os agentes e scripts são visíveis, mas os teus casos de teste e credenciais ficam só na tua máquina.</li>
+</ul>
+</section>
+
+<section id="problemas">
+<h2><span class="n">10</span>Resolução de problemas</h2>
+<table>
+<tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr>
+<tr><td><i>"The term '/plugin' is not recognized"</i> (ou o mesmo erro com <code>/qa</code>)</td><td>O comando foi escrito no PowerShell em vez de no Claude Code</td><td>Escrever <code class="cp">claude</code> no PowerShell e repetir o comando na caixa de mensagem do Claude Code</td></tr>
+<tr><td><code>/qa</code> não aparece</td><td>Plugin não instalado ou Claude Code não reiniciado</td><td>Repetir o ponto 2 e reiniciar</td></tr>
+<tr><td><code>/plugin marketplace add</code> falha</td><td>Sem acesso ao GitHub</td><td>Verificar rede/VPN e tentar novamente</td></tr>
+<tr><td>"Run the plugin's setup-qa.ps1"</td><td>Máquina por preparar</td><td>Repetir o ponto 3</td></tr>
+<tr><td>"Node.js não encontrado"</td><td>Node não instalado e a instalação automática foi recusada ou o <code>winget</code> não existe</td><td>Instalar o Node LTS em nodejs.org, fechar e abrir o PowerShell e voltar a correr</td></tr>
+<tr><td>Texto com caracteres estranhos (<code>nÃ£o</code>) no script</td><td>Versão antiga do plugin</td><td>Atualizar o plugin (ver "Atualizações") e voltar a correr</td></tr>
+<tr><td><code>npm install</code> ou <code>npx</code> falha</td><td>Proxy ou rede da empresa a bloquear o npm</td><td>Tentar fora da VPN ou pedir ajuda ao IT</td></tr>
+<tr><td>"Open the 'Chrome QA (debug)' shortcut"</td><td>Chrome QA fechado ou porta 9222 ocupada</td><td>Fechar todos os Chrome QA e abrir o atalho</td></tr>
+<tr><td>Servidor <code>playwright</code> sem ligação no <code class="cp">/mcp</code></td><td>Chrome QA não estava aberto quando o Claude Code arrancou</td><td>Abrir o Chrome QA e reiniciar o Claude Code</td></tr>
+<tr><td>"Open Azure DevOps in Chrome QA"</td><td>Sem tab ADO autenticada</td><td>Abrir <code>dev.azure.com</code> nesse Chrome e iniciar sessão</td></tr>
+<tr><td>Erro 401 do ADO a meio da corrida</td><td>Sessão do ADO expirou</td><td>Iniciar sessão novamente e repetir</td></tr>
+<tr><td>O comando não encontra os scripts</td><td>Problema de caminhos do plugin</td><td>Reportar ao gestor de qualidade, com a mensagem de erro</td></tr>
+</table>
+
+<h3>Atualizações</h3>
+<div class="term"><span class="p">&gt;</span> <span class="c">/plugin marketplace update qa-tools-marketplace</span>
+<span class="p">&gt;</span> <span class="c">/plugin update qa-tools@qa-tools-marketplace</span></div>
+<p>Reinicia o Claude Code. Os dados em <code>%USERPROFILE%\qa-tools</code> não são afetados.</p>
+</section>
+
+</main>
+<footer>qa-tools · Manual v1.0 · Os ecrãs e resultados desta página são ilustrações do comportamento esperado, não saídas reais.</footer>
+<script>
+(function(){
+  function copy(text){
+    if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(text);}
+    return new Promise(function(ok,fail){
+      var t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";
+      document.body.appendChild(t);t.select();
+      try{document.execCommand("copy")?ok():fail();}catch(e){fail(e);}document.body.removeChild(t);
+    });
+  }
+  document.querySelectorAll(".term .c, code.cp").forEach(function(el){
+    var b=document.createElement("button");b.type="button";b.className="copy";b.textContent="Copiar";
+    b.setAttribute("aria-label","Copiar comando: "+el.textContent);
+    b.addEventListener("click",function(){
+      copy(el.textContent).then(function(){b.textContent="Copiado ✓";b.classList.add("done");}
+      ,function(){b.textContent="Selecione e copie";});
+      setTimeout(function(){b.textContent="Copiar";b.classList.remove("done");},1800);
+    });
+    el.insertAdjacentElement("afterend",b);
+  });
+})();
+</script>
+</body>
+</html>

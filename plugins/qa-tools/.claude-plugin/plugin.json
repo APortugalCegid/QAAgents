@@ -1,6 +1,6 @@
 {
   "name": "qa-tools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Agentes de QA: /qa (17 especializações) e /uivalidate (validação de formulários a partir de ADO, Excel, TXT ou PDF).",
   "author": { "name": "Quality Management" }
 }

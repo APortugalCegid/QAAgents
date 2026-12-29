@@ -1,4 +1,4 @@
-# Prepara um script JS para injecção via browser_evaluate
+﻿# Prepara um script JS para injecção via browser_evaluate
 # Substitui placeholders pelo valores reais e devolve o conteúdo pronto a usar
 #
 # Uso:

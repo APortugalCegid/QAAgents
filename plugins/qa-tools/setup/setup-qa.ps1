@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Preparação única da máquina do tester para o plugin qa-tools.
@@ -11,6 +11,8 @@
 
     Pode ser corrido várias vezes sem efeitos secundários.
 #>
+param([switch]$Yes)   # -Yes: não pede confirmação antes de instalar o Node.js
+
 $ErrorActionPreference = 'Stop'
 $QaHome = Join-Path $env:USERPROFILE 'qa-tools'
 
@@ -19,8 +21,36 @@ function Warn { param($m) Write-Host "  AVISO  $m" -ForegroundColor Yellow }
 function Fail { param($m) Write-Host "  ERRO   $m" -ForegroundColor Red; exit 1 }
 
 Write-Host "`n[1/4] Pré-requisitos" -ForegroundColor Cyan
+function Update-SessionPath {
+    # O instalador atualiza o PATH do sistema, mas não o desta janela
+    $machine = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+    $user    = [Environment]::GetEnvironmentVariable('Path', 'User')
+    $env:Path = "$machine;$user"
+}
+
 $node = Get-Command node -ErrorAction SilentlyContinue
-if (-not $node) { Fail "Node.js não encontrado. Instalar a versão LTS em https://nodejs.org e voltar a correr." }
+if (-not $node) {
+    Warn "Node.js não encontrado."
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if (-not $winget) {
+        Fail "O winget não está disponível. Instalar o Node.js LTS em https://nodejs.org, fechar e abrir o PowerShell e voltar a correr."
+    }
+    if (-not $Yes) {
+        $ans = Read-Host "  Instalar agora o Node.js LTS com o winget? Pode pedir permissões de administrador. [S/n]"
+        if ($ans -ne '' -and $ans -notmatch '^[SsYy]') {
+            Fail "Instalação cancelada. Instalar o Node.js LTS em https://nodejs.org e voltar a correr."
+        }
+    }
+    winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
+    if ($LASTEXITCODE -ne 0) {
+        Fail "A instalação do Node.js falhou (código $LASTEXITCODE). Instalar manualmente em https://nodejs.org e voltar a correr."
+    }
+    Update-SessionPath
+    $node = Get-Command node -ErrorAction SilentlyContinue
+    if (-not $node) {
+        Fail "Node.js instalado, mas ainda não visível nesta janela. Fechar e abrir o PowerShell e voltar a correr o script."
+    }
+}
 $major = [int]((node --version).TrimStart('v').Split('.')[0])
 if ($major -lt 18) { Fail "Node.js $major detectado; é necessária a versão 18 ou superior." }
 Ok "Node.js $(node --version)"

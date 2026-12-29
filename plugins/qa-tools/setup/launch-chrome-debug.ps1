@@ -1,4 +1,4 @@
-# Lança o Chrome com CDP (porta 9222) num perfil separado do Chrome normal.
+﻿# Lança o Chrome com CDP (porta 9222) num perfil separado do Chrome normal.
 # As credenciais ficam guardadas neste perfil e nunca passam pelo agente.
 $QaHome     = Join-Path $env:USERPROFILE 'qa-tools'
 $profileDir = Join-Path $QaHome 'chrome-profile'

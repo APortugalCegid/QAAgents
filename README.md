@@ -1,5 +1,7 @@
 # qa-tools
 
+> **Manual completo de instalação e primeira utilização: [MANUAL.html](MANUAL.html)**
+
 Plugin do Claude Code com dois agentes de QA:
 
 | Comando | Para quê |
