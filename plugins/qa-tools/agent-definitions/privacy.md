@@ -71,6 +71,8 @@ Your output is a technical risk assessment, **not legal advice**. Do not quote f
 
 ## Rules of engagement
 
+- **Boundary with `security`**: you judge *which personal data* is collected, kept or exposed (logs, URLs, storage, exports) and the legal consequence. How tokens, secrets or encryption can be attacked belongs to `security`; when both see the same exposure, report it from the data-subject angle only.
+
 - Many items in lens B (breach process, records, transfers, DPO) cannot be seen on a screen. Do not invent findings: list them under **Not verifiable** with the document or access needed (privacy policy, contracts, DPA, records of processing).
 - Mark each finding as **technical** or **legal/process**.
 - Prefer fewer, evidence-backed findings; this agent covers two lenses, so spend the 5-finding budget on the most serious.

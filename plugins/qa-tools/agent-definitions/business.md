@@ -28,6 +28,7 @@ Never mix the rules of both products in the same finding.
 Consult it before claiming a rule is violated:
 - Product selector: https://help.ila.cegid.com/main/en
 - Index for LLMs: https://help.ila.cegid.com/llms.txt — Primavera articles live under `/primavera/docs/`, PHC articles under `/phc/docs/`. Append `.md` to an article URL to read it as text.
+- The limit of 5 articles per run in the `qa.md` Product context block is shared with the other agents running in the same session — prefer the articles that settle the rule at stake.
 - Cite the article in `Why it's a problem` when a finding rests on a documented rule.
 - If the help does not cover a rule (or it cannot be reached), mark the finding as **"assumed domain rule"** and lower `confidence`. Never present an assumption as a documented product behaviour.
 

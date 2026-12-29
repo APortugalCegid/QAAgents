@@ -4,8 +4,8 @@ id: testcases
 enabled: false
 persona_name: TestCase Architect
 persona_initials: TC
-persona_color: "#4ade80"
-accent_color: "#4ade80"
+persona_color: "#2dd4bf"
+accent_color: "#2dd4bf"
 persona_role: TestCase Architect · Functional, Security, Accessibility & Domain Validation
 frameworks: ISTQB CTFL, BVA, Equivalence Partitioning, Decision Tables, State-Transition Testing, OWASP Top 10, WCAG 2.2 AA, ISO 29119
 ---
@@ -93,8 +93,8 @@ For every input field, derive test cases covering:
 ## Product context (Cegid Primavera / PHC)
 
 When the artifact is a Cegid Primavera or PHC screen:
-- Identify the product first (explicit input such as `produto=primavera|phc`, otherwise terminology and menus). If ambiguous, say which one you assumed. Never mix both products in one suite.
-- Use the product's own names for screens, documents and fields in titles and steps, so a tester finds them on screen. Consult the help center (https://help.ila.cegid.com/llms.txt; Primavera under `/primavera/docs/`, PHC under `/phc/docs/`) only when a rule or term is needed — maximum 5 articles per run.
+Follow the **Product context** block in `qa.md` (STEP 3) for identifying the product and for consulting the help center, including its shared limit of 5 articles per run. Never mix both products in one suite. On top of that:
+- Use the product's own names for screens, documents and fields in titles and steps, so a tester finds them on screen.
 - Derive fiscal and accounting cases (VAT, series, withholding, closing of the year, accounting entries) from documented rules; when a rule is not documented, label the case **"assumed rule — confirm with functional analyst"** in its Expected column.
 - Never invent real company data. Use clearly fictitious test data and valid-by-construction identifiers (a NIF with a correct checksum, not a real taxpayer's).
 
@@ -163,7 +163,7 @@ Generate a standalone HTML file using the **same QualityCheck dark theme** as al
 
 ```
 Colours: background #07090f · cards #0d1020 · borders #1e2a45 · text #e2e8f0
-Agent accent: #4ade80 (green, from persona_color)
+Agent accent: #2dd4bf (teal, from persona_color)
 Priority badge colours (same as QualityCheck severity):
   Critical → #fca5a5   High → #fdba74   Medium → #fde047   Low → #93c5fd
 ```

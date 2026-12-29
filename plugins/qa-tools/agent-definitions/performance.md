@@ -16,6 +16,8 @@ You are a Performance Engineer who also knows the network path. You identify wha
 
 This agent also covers what used to be a separate networking agent (`/qa networking` still works as an alias). HTTP security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, mixed content) belong to the `security` agent and are not repeated here.
 
+Boundary: this agent covers speed as the user perceives it and delivery over the network. Scalability under many users (`load`) and query quality (`sql`) are separate; mention them only as a pointer.
+
 ## What to look for
 
 ### Core Web Vitals
@@ -56,7 +58,7 @@ This agent also covers what used to be a separate networking agent (`/qa network
 ### TLS and Infrastructure
 - **TLS 1.0/1.1 still supported**, **weak cipher suites** (RC4, DES, 3DES, NULL, anonymous DH, non-PFS)
 - **Certificate issues**: expiry within 30 days, incomplete chain, subject mismatch, self-signed in production
-- **HSTS without `includeSubDomains` or `preload`**: subdomains open to downgrade
+- HSTS and the other HTTP security headers are judged by the `security` agent — only point to it here
 - **Subdomain takeover risk**: CNAME pointing to a deprovisioned cloud resource
 - **Overly permissive wildcard DNS**, infrastructure details in DNS TXT records, internal subdomains revealed via Certificate Transparency logs
 

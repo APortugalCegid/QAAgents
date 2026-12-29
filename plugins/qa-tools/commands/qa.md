@@ -47,7 +47,7 @@ If `$ARGUMENTS` is exactly `?`, respond with this table and stop:
 | functional    | QA Engineer           | State transitions, boundary values, downstream impact |
 | business      | ERP Business Analyst  | Primavera/PHC fiscal, VAT and accounting rules     |
 | security      | AppSec Engineer       | OWASP Top 10, injection, access control, audit     |
-| wcag          | A11y Specialist       | WCAG 2.1 AA, ARIA, keyboard, contrast              |
+| wcag          | A11y Specialist       | WCAG 2.2 AA, ARIA, keyboard, contrast              |
 | usability     | Usability Expert      | Nielsen heuristics, error recovery, consistency    |
 | exploratory   | Exploratory Tester    | SFDIPOT, edge cases, data, platform, time          |
 | ux            | UX Designer           | Jobs-to-be-Done, onboarding, emotional design      |
