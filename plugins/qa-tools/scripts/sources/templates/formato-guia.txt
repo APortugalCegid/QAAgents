@@ -1,0 +1,105 @@
+==============================================================
+  GUIA DE FORMATOS — FICHEIROS DE TEXTO PARA TEST CASES
+  (válido para from-text.js e from-pdf.js)
+==============================================================
+
+O script detecta automaticamente o formato do ficheiro.
+São suportados dois formatos. Use o que for mais natural
+para o documento que vai criar.
+
+--------------------------------------------------------------
+FORMATO A — Blocos TC / Step / Expected
+--------------------------------------------------------------
+Prefixos aceites (não sensíveis a maiúsculas/minúsculas):
+
+  Para test case : TC, Test Case, Caso, Caso de Teste
+  Para step      : Step, Passo, Acção, Acao, S (seguido de número)
+  Para expected  : Expected, Esperado, Resultado, Resultado Esperado, =>
+
+Separadores aceites a seguir ao prefixo: ":" "-" "." ou espaço.
+
+Exemplo:
+
+  TC 001: Login com credenciais válidas
+  Step 1: Navegar para a página de login
+  Expected: Página de login apresentada com campos Utilizador e Palavra-passe
+  Step 2: Preencher utilizador e palavra-passe válidos e clicar em Entrar
+  Expected: Sessão iniciada — dashboard apresentado com o nome do utilizador
+
+  TC 002: Login com palavra-passe errada
+  Step 1: Navegar para a página de login
+  Expected: Página de login apresentada
+  Step 2: Preencher utilizador válido e palavra-passe incorrecta e clicar em Entrar
+  Expected: Mensagem de erro "Credenciais inválidas" apresentada; sessão não iniciada
+
+
+--------------------------------------------------------------
+FORMATO B — Numeração hierárquica
+--------------------------------------------------------------
+  1. → número de test case (um ponto, seguido de espaço e título)
+  1.1 → número de step (dois níveis, sem ponto final, seguido do texto da acção)
+  Esperado: → resultado esperado (linha imediatamente após o step, indentada)
+
+Exemplo:
+
+  1. Login com credenciais válidas
+     1.1 Navegar para a página de login
+         Esperado: Página de login apresentada com campos Utilizador e Palavra-passe
+     1.2 Preencher utilizador e palavra-passe válidos e clicar em Entrar
+         Esperado: Sessão iniciada — dashboard apresentado com o nome do utilizador
+
+  2. Login com palavra-passe errada
+     2.1 Navegar para a página de login
+         Esperado: Página de login apresentada
+     2.2 Preencher utilizador válido e palavra-passe incorrecta e clicar em Entrar
+         Esperado: Mensagem de erro "Credenciais inválidas" apresentada
+
+
+--------------------------------------------------------------
+UTILIZAÇÃO
+--------------------------------------------------------------
+  node sources\from-text.js <ficheiro.txt>
+  node sources\from-pdf.js  <ficheiro.pdf> [--page-range 1-5]
+
+Output (stdout): JSON no formato interno:
+  {
+    "source": "text",
+    "sourceFile": "...",
+    "suiteName": "<nome do ficheiro sem extensão>",
+    "cases": [
+      {
+        "id": 1,
+        "title": "...",
+        "steps": [
+          { "index": 1, "action": "...", "expected": "..." }
+        ]
+      }
+    ]
+  }
+
+Guardar para ficheiro:
+  node sources\from-text.js meus-tcs.txt > checklist-runs\meus-tcs.json
+
+
+--------------------------------------------------------------
+FORMATO EXCEL (from-excel.js)
+--------------------------------------------------------------
+Colunas obrigatórias (ordem livre, aliases aceites):
+
+  TC_ID              → id, tcid, tc id, test case id
+  TC_Titulo          → titulo, title, nome, name, test case
+  Step               → step, passo, nº, no, #
+  Acao               → acao, acção, action, fazer
+  Resultado_Esperado → resultado, expected, resultado esperado
+
+Regras:
+  - Uma linha por step
+  - Linhas do mesmo TC_ID são agrupadas automaticamente
+  - TC_Titulo só precisa de estar preenchida na primeira linha do TC
+  - Linhas com TC_ID vazio são ignoradas
+
+Utilização:
+  node sources\from-excel.js <ficheiro.xlsx> [nome-da-sheet]
+  (sem argumento de sheet usa a primeira sheet do livro)
+
+==============================================================

@@ -1,0 +1,11 @@
+{
+  "name": "qa-tools-marketplace",
+  "owner": { "name": "Quality Management" },
+  "plugins": [
+    {
+      "name": "qa-tools",
+      "source": "./plugins/qa-tools",
+      "description": "Agentes de QA para testers: /qa (análise especializada) e /uivalidate (execução de checklists de UI)."
+    }
+  ]
+}

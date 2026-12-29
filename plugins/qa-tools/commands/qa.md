@@ -1,0 +1,134 @@
+---
+description: Specialized quality analysis (17 agents: functional, security, wcag, ... testcases) of a single artifact
+argument-hint: [agent[,agent...] | all | ?] [,html]
+---
+
+# QualityCheck — Specialized Testing System
+
+Agents: `functional` · `security` · `wcag` · `usability` · `exploratory` · `ux` · `performance` · `load` · `concurrency` · `automation` · `networking` · `privacy` · `risk` · `gdpr` · `api` · `sql` · `testcases` — Pass IDs as arguments (empty = `functional`, `security`, `wcag`). Flags: `,chat` · `,html`
+
+## Received argument
+`$ARGUMENTS`
+
+---
+
+## STEP 1 — Parse argument
+
+Parse `$ARGUMENTS` **before** reading any file:
+
+- **`?`**: print the reference table below and stop — do not proceed further.
+- **Empty**: run these agents — `functional`, `security`, `wcag`
+- **Agent ID** (e.g. `security`): run only that agent
+- **Multiple IDs** (e.g. `security,wcag`): run those agents
+- **`all`**: run all 17 agents
+- **`chat`** or no flag: output in chat (default)
+- **`html`**: write HTML file to `%USERPROFILE%\qa-tools\reports\` (create the folder if missing)
+
+If `$ARGUMENTS` is exactly `?`, respond with this table and stop:
+
+```
+## QualityCheck — Available Agents
+
+| ID            | Role                  | Focus                                              |
+|---------------|-----------------------|----------------------------------------------------|
+| functional    | QA Engineer           | Business rules, state transitions, boundary values |
+| security      | AppSec Engineer       | OWASP Top 10, injection, access control, audit     |
+| wcag          | A11y Specialist       | WCAG 2.1 AA, ARIA, keyboard, contrast              |
+| usability     | Usability Expert      | Nielsen heuristics, error recovery, consistency    |
+| exploratory   | Exploratory Tester    | SFDIPOT, edge cases, data, platform, time          |
+| ux            | UX Designer           | Jobs-to-be-Done, onboarding, emotional design      |
+| performance   | Perf Engineer         | Core Web Vitals, LCP/INP/CLS, memory leaks         |
+| load          | Load Engineer         | Pagination, pooling, rate limiting, timeouts       |
+| concurrency   | Systems Engineer      | Lost updates, double submit, ACID, idempotency     |
+| automation    | SDET                  | Test pyramid, POM, data-testid, CI coverage        |
+| networking    | Network Engineer      | TLS, headers, HSTS, mixed content, HTTP/2          |
+| privacy       | Privacy Engineer      | PII, cookie consent, localStorage, exports         |
+| risk          | Risk Manager          | FMEA, STRIDE, single points of failure             |
+| gdpr          | GDPR Officer          | Consent, data rights, DPO, retention, processors   |
+| api           | API QA Specialist     | OpenAPI, status codes, contracts, idempotency      |
+| sql           | Database Architect    | Query performance, SARGability, deadlocks, integrity |
+| testcases     | TestCase Architect    | Full test suites — default output: chat            |
+
+Default (no args): functional + security + wcag · chat output
+Flags: ,chat (default) · ,html (write file to %USERPROFILE%\qa-tools\reports\)
+Examples: /qa security,wcag · /qa testcases · /qa all,html · /qa sql
+```
+
+---
+
+## STEP 2 — Identify artifact
+
+Analyze a **single artifact** — do not explore the wider project. Use in priority order:
+1. Visible web page content (browser/Chrome context)
+2. File open in the IDE
+3. Active code selection
+4. URL or path passed in `$ARGUMENTS`
+
+---
+
+## STEP 3 — Load agent definitions
+
+Each agent is defined in its own file: `${CLAUDE_PLUGIN_ROOT}/commands/agents/{id}.md` (frontmatter with persona and frameworks, then "What to look for" and "Output per finding").
+
+For **each selected agent only** (never load unselected ones):
+1. Read `${CLAUDE_PLUGIN_ROOT}/commands/agents/{id}.md`.
+2. Adopt its persona, frameworks and "What to look for" as the lens for the analysis.
+3. If the file cannot be read, report `agent {id}: definition not found` and continue with the others. Do not fall back to improvised definitions.
+
+The orchestration rules in STEPS 4 and 5 (finding limits, score, output format) override any per-agent output format.
+
+
+## STEP 4 — Execute analysis
+
+For each selected agent, adopt its role and frameworks from STEP 3. Produce:
+
+- **Findings**: title · severity (critical/high/medium/low/info) · why (business/security impact) · reproduction · fix (text + code snippet if applicable) · framework reference · confidence 1–10
+- **Score**: `max(0, 100 − critical×20 − high×10 − medium×5 − low×2)`
+- **Complementary scenarios** and **further exploration** — omit if artifact < 50 lines
+
+Rules:
+- Maximum **5 findings** per agent — most impactful only
+- Never list empty fields; every finding must reference a specific location
+- If no real issues: score 90–100 and state it clearly
+- Small artifacts (< 50 lines / single function): findings + score only, no extras
+
+---
+
+## STEP 5 — Generate output
+
+**Default: Mode B (chat).** Use Mode A only when `html` is explicitly in `$ARGUMENTS`.
+
+### MODE A — HTML File
+
+Write `qualitycheck-[YYYY-MM-DD].html` to `%USERPROFILE%\qa-tools\reports\` using the Write tool (resolve the real path first; create the folder if missing).
+
+Design: background `#07090f` · cards `#0d1020` · borders `#1e2a45` · text `#e2e8f0`
+
+Structure: fixed sidebar (agent nav) · hero header (artifact, date, agents) · executive summary (stats grid + score bars) · per-agent module (issue cards with severity badge, framework ref, "Confidence X/10", fix code block in `#05080f`/`#7dd3fc`) · recommendations grid · footer "Generated by QualityCheck · [date]"
+
+Severity colors: Critical `#fca5a5` · High `#fdba74` · Medium `#fde047` · Low `#93c5fd`
+
+If Write fails → use Mode B. After writing: report path, issue counts, agent scores.
+
+### MODE B — Chat
+
+```
+## [AGENT NAME] — [Role]
+Score: [X]/100
+
+| # | Title | Severity | Framework | Confidence |
+|---|-------|----------|-----------|------------|
+
+**[#N] Title** *(Severity)*
+- **Why**: ...
+- **Reproduction**: ...
+- **Fix**: ... (+ code if applicable)
+```
+
+End with **Executive Summary**: total issues by severity, scores, top 3 actions.
+
+---
+
+## Language and tone
+
+Respond in **English**. Direct, professional audit tone — do not soften real problems.

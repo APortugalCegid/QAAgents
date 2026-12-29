@@ -1,0 +1,19 @@
+TC 001: Login com credenciais válidas
+Step 1: Navegar para a página de login
+Expected: Página de login apresentada com campos Utilizador e Palavra-passe
+Step 2: Preencher utilizador e palavra-passe válidos e clicar em Entrar
+Expected: Sessão iniciada — dashboard apresentado com o nome do utilizador
+
+TC 002: Login com palavra-passe errada
+Step 1: Navegar para a página de login
+Expected: Página de login apresentada
+Step 2: Preencher utilizador válido e palavra-passe incorrecta e clicar em Entrar
+Expected: Mensagem de erro "Credenciais inválidas" apresentada; sessão não iniciada
+
+TC 003: Criar encomenda de vendas
+Step 1: Aceder a Vendas / Encomendas e clicar em Criar
+Expected: Formulário de criação de encomenda aberto
+Step 2: Preencher entidade, data e adicionar uma linha com artigo e quantidade
+Expected: Linha adicionada com preço calculado automaticamente
+Step 3: Clicar em Guardar
+Expected: Encomenda gravada com número atribuído automaticamente

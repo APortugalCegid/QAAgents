@@ -1,0 +1,68 @@
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+    Preparação única da máquina do tester para o plugin qa-tools.
+
+.DESCRIPTION
+    1. Verifica Node.js (>= 18) e Chrome
+    2. Cria a pasta de dados %USERPROFILE%\qa-tools
+    3. Instala as dependências dos scripts (xlsx, pdf-parse) nessa pasta
+    4. Cria o atalho de ambiente de trabalho "Chrome QA (debug)"
+
+    Pode ser corrido várias vezes sem efeitos secundários.
+#>
+$ErrorActionPreference = 'Stop'
+$QaHome = Join-Path $env:USERPROFILE 'qa-tools'
+
+function Ok   { param($m) Write-Host "  OK     $m" -ForegroundColor Green }
+function Warn { param($m) Write-Host "  AVISO  $m" -ForegroundColor Yellow }
+function Fail { param($m) Write-Host "  ERRO   $m" -ForegroundColor Red; exit 1 }
+
+Write-Host "`n[1/4] Pré-requisitos" -ForegroundColor Cyan
+$node = Get-Command node -ErrorAction SilentlyContinue
+if (-not $node) { Fail "Node.js não encontrado. Instalar a versão LTS em https://nodejs.org e voltar a correr." }
+$major = [int]((node --version).TrimStart('v').Split('.')[0])
+if ($major -lt 18) { Fail "Node.js $major detectado; é necessária a versão 18 ou superior." }
+Ok "Node.js $(node --version)"
+
+$chromeCandidates = @(
+    "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+    "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+    "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+)
+$chrome = $chromeCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $chrome) { Fail "Google Chrome não encontrado." }
+Ok "Chrome: $chrome"
+
+Write-Host "`n[2/4] Pasta de dados" -ForegroundColor Cyan
+foreach ($d in 'runs', 'reports', 'chrome-profile') {
+    New-Item -ItemType Directory -Force (Join-Path $QaHome $d) | Out-Null
+}
+Ok $QaHome
+
+Write-Host "`n[3/4] Dependências dos scripts" -ForegroundColor Cyan
+$pkg = Join-Path $QaHome 'package.json'
+if (-not (Test-Path $pkg)) {
+    Set-Content -Path $pkg -Encoding UTF8 -Value '{ "name": "qa-tools-data", "version": "1.0.0", "private": true }'
+}
+Push-Location $QaHome
+try {
+    npm install --no-audit --no-fund --silent xlsx@0.18.5 pdf-parse@1.1.1
+    if ($LASTEXITCODE -ne 0) { Fail "npm install falhou. Verificar acesso à rede/proxy." }
+} finally { Pop-Location }
+Ok "xlsx e pdf-parse instalados"
+
+Write-Host "`n[4/4] Atalho 'Chrome QA (debug)'" -ForegroundColor Cyan
+$launcher = Join-Path $PSScriptRoot 'launch-chrome-debug.ps1'
+$lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Chrome QA (debug).lnk'
+$ws = New-Object -ComObject WScript.Shell
+$s = $ws.CreateShortcut($lnk)
+$s.TargetPath = 'powershell.exe'
+$s.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$launcher`""
+$s.IconLocation = "$chrome,0"
+$s.Save()
+Ok $lnk
+
+Write-Host "`nConcluído. Próximos passos:" -ForegroundColor Cyan
+Write-Host "  1. Abrir o atalho 'Chrome QA (debug)' e iniciar sessão no Azure DevOps (uma vez)."
+Write-Host "  2. No Claude Code: /qa ?    ou    /uivalidate ?"
